@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo to PDF & Form Size Fixer</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .card { max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 18px; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.sub { margin: 0 0 14px; font-size: 13px; color: #94a3b8; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    button, .btn {
+      border: none; border-radius: 10px; padding: 10px 12px; font-size: 13px;
+      cursor: pointer; background: #334155; color: #fff; font-weight: 600;
+    }
+    button.active { background: #2563eb; }
+    button.primary { width: 100%; background: #16a34a; margin-top: 12px; padding: 12px; font-size: 15px; }
+    .box {
+      border: 1.5px dashed #475569; border-radius: 12px; padding: 14px;
+      text-align: center; margin-bottom: 12px; background: #0f172a66;
+    }
+    .preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .thumb { background: #0f172a; border-radius: 8px; padding: 6px; font-size: 11px; }
+    .thumb img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; }
+    .status { margin-top: 10px; font-size: 13px; color: #cbd5e1; white-space: pre-line; }
+    .ad-slot {
+      margin-top: 14px; padding: 10px; border-radius: 10px;
+      background: #334155; color: #e2e8f0; font-size: 12px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Photo to PDF & Form Fixer</h1>
+    <p class="sub">100% Offline browser test — photos kahin upload nahi hoti.</p>
+
+    <div class="presets">
+      <button type="button" class="active" data-preset="pdf">Normal PDF</button>
+      <button type="button" data-preset="photo50">Form Photo (~45 KB)</button>
+      <button type="button" data-preset="sig20">Signature (~18 KB)</button>
+    </div>
+
+    <div class="box">
+      <input id="files" type="file" accept="image/*" multiple />
+    </div>
+
+    <div id="preview" class="preview"></div>
+
+    <button id="makePdf" class="primary" type="button">PDF Banayein & Download Karein</button>
+    <div id="status" class="status">Photos select karein aur test karein.</div>
+
+    <!-- Yahan future mein real AdMob / Web wrapper bridge aayega -->
+    <div id="adBanner" class="ad-slot">Test Ad Slot: PDF banne ke baad Interstitial trigger hoga</div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("files");
+    const preview = document.getElementById("preview");
+    const statusEl = document.getElementById("status");
+    const adBanner = document.getElementById("adBanner");
+    const presetButtons = document.querySelectorAll("[data-preset]");
+
+    let currentPreset = "pdf";
+    let selectedFiles = [];
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        presetButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPreset = btn.dataset.preset;
+        statusEl.textContent = "Selected mode: " + currentPreset;
+      });
+    });
+
+    fileInput.addEventListener("change", () => {
+      selectedFiles = Array.from(fileInput.files || []);
+      preview.innerHTML = "";
+      selectedFiles.forEach((file) => {
+        const url = URL.createObjectURL(file);
+        const div = document.createElement("div");
+        div.className = "thumb";
+        div.innerHTML = `<img src="${url}" alt="" /><div>${(file.size / 1024).toFixed(1)} KB</div>`;
+        preview.appendChild(div);
+      });
+      statusEl.textContent = `${selectedFiles.length} photo(s) ready.`;
+    });
+
+    async function compressImageToTargetKB(file, targetKB, maxWidth = 1200) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxWidth / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+      let quality = 0.85;
+      let blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+
+      while (blob.size / 1024 > targetKB && quality > 0.15) {
+        quality -= 0.08;
+        blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+      }
+      return { blob, width: canvas.width, height: canvas.height };
+    }
+
+    document.getElementById("makePdf").addEventListener("click", async () => {
+      if (!selectedFiles.length) {
+        statusEl.textContent = "Pehle kam se kam 1 photo select karein.";
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      let report = [];
+
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const file = selectedFiles[i];
+        let targetKB = 350;
+        let maxW = 1400;
+        if (currentPreset === "photo50") { targetKB = 45; maxW = 600; }
+        if (currentPreset === "sig20") { targetKB = 18; maxW = 450; }
+
+        const { blob, width, height } = await compressImageToTargetKB(file, targetKB, maxW);
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(blob);
+        });
+
+        const pageW = doc.internal.pageSize.getWidth() - 20;
+        const pageH = doc.internal.pageSize.getHeight() - 20;
+        const ratio = Math.min(pageW / width, pageH / height);
+        const drawW = width * ratio;
+        const drawH = height * ratio;
+
+        if (i > 0) doc.addPage();
+        doc.addImage(dataUrl, "JPEG", (210 - drawW) / 2, 10, drawW, drawH);
+        report.push(`Page ${i + 1}: ~${(blob.size / 1024).toFixed(1)} KB`);
+      }
+
+      doc.save("quick-form-doc.pdf");
+      adBanner.textContent = "Simulated Interstitial Ad Shown (Download complete)";
+      statusEl.textContent = "PDF download ho gayi!\n" + report.join(" | ");
+    });
+  </script>
+</body>
+</html>

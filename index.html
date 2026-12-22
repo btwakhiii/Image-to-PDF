@@ -3,149 +3,550 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo to PDF & Form Size Fixer</title>
+  <meta name="theme-color" content="#0f172a" />
+  <title>DocFix Pro — Photo to PDF & Form Size Fixer</title>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --panel: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #334155;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
-    .card { max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 18px; }
-    h1 { font-size: 20px; margin: 0 0 6px; }
-    p.sub { margin: 0 0 14px; font-size: 13px; color: #94a3b8; }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .app { max-width: 680px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .brand h1 { margin: 0; font-size: 19px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--accent); border-color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (min-width: 520px) { .presets { grid-template-columns: repeat(4, 1fr); } }
     button, .btn {
-      border: none; border-radius: 10px; padding: 10px 12px; font-size: 13px;
-      cursor: pointer; background: #334155; color: #fff; font-weight: 600;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      background: var(--panel); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    button.active { background: #2563eb; }
-    button.primary { width: 100%; background: #16a34a; margin-top: 12px; padding: 12px; font-size: 15px; }
-    .box {
-      border: 1.5px dashed #475569; border-radius: 12px; padding: 14px;
-      text-align: center; margin-bottom: 12px; background: #0f172a66;
+    button.active { background: var(--accent); border-color: var(--accent); }
+    button.primary { background: var(--ok); border-color: var(--ok); font-size: 14px; padding: 11px; width: 100%; }
+    button.danger { background: var(--danger); border-color: var(--danger); }
+    .drop {
+      border: 1.5px dashed var(--border); border-radius: 12px; padding: 14px;
+      text-align: center; background: #0b112088;
     }
-    .preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .thumb { background: #0f172a; border-radius: 8px; padding: 6px; font-size: 11px; }
-    .thumb img { width: 100%; height: 76px; object-fit: cover; border-radius: 6px; }
-    .status { margin-top: 10px; font-size: 13px; color: #cbd5e1; white-space: pre-line; }
-    .ad-slot {
-      margin-top: 14px; padding: 10px; border-radius: 10px;
-      background: #334155; color: #e2e8f0; font-size: 12px; text-align: center;
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .ctrl { background: var(--panel); padding: 8px 10px; border-radius: 10px; font-size: 12px; }
+    .ctrl label { display: flex; justify-content: space-between; margin-bottom: 4px; color: #cbd5e1; }
+    .ctrl input[type="range"], .ctrl input[type="number"], .ctrl input[type="text"], .ctrl select {
+      width: 100%; padding: 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
     }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    @media (min-width: 540px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .item { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
+    .item img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; background: #000; }
+    .meta { font-size: 11px; color: #cbd5e1; margin: 6px 0; display: flex; justify-content: space-between; gap: 4px; }
+    .actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .actions button { padding: 5px 7px; font-size: 11px; flex: 1; }
+    .status { margin-top: 10px; font-size: 12px; color: #e2e8f0; background: #0b1120; padding: 10px; border-radius: 10px; white-space: pre-line; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: var(--panel); margin-bottom: 8px; }
+    .hist-meta { font-size: 12px; }
+    .hist-meta small { color: var(--muted); display: block; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1d4ed833; color: #93c5fd; margin-top: 6px; }
+    .hidden { display: none; }
+    .ad-box { margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px dashed #475569; text-align: center; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Photo to PDF & Form Fixer</h1>
-    <p class="sub">100% Offline browser test — photos kahin upload nahi hoti.</p>
-
-    <div class="presets">
-      <button type="button" class="active" data-preset="pdf">Normal PDF</button>
-      <button type="button" data-preset="photo50">Form Photo (~45 KB)</button>
-      <button type="button" data-preset="sig20">Signature (~18 KB)</button>
+  <div class="app">
+    <div class="top">
+      <div class="brand">
+        <h1 id="titleTxt">DocFix Pro</h1>
+        <p id="subTxt">100% Offline • Exam Form KB Fixer • History Saved</p>
+      </div>
+      <button id="langBtn" type="button">EN / HI</button>
     </div>
 
-    <div class="box">
-      <input id="files" type="file" accept="image/*" multiple />
+    <div class="tabs">
+      <button id="tabEditor" class="tab active" type="button">Editor & PDF</button>
+      <button id="tabHistory" class="tab" type="button">History (<span id="histCount">0</span>)</button>
     </div>
 
-    <div id="preview" class="preview"></div>
+    <section id="viewEditor">
+      <div class="card">
+        <div class="presets">
+          <button type="button" class="active" data-preset="pdf">Normal PDF</button>
+          <button type="button" data-preset="photo">Photo 20–50KB</button>
+          <button type="button" data-preset="sig">Sign 10–20KB</button>
+          <button type="button" data-preset="doc">Doc &lt;200KB</button>
+        </div>
 
-    <button id="makePdf" class="primary" type="button">PDF Banayein & Download Karein</button>
-    <div id="status" class="status">Photos select karein aur test karein.</div>
+        <div class="drop">
+          <input id="fileInput" type="file" accept="image/*" multiple />
+          <div class="badge" id="privacyBadge">Privacy Safe: Photos server par upload nahi hoti</div>
+        </div>
 
-    <!-- Yahan future mein real AdMob / Web wrapper bridge aayega -->
-    <div id="adBanner" class="ad-slot">Test Ad Slot: PDF banne ke baad Interstitial trigger hoga</div>
+        <div class="controls">
+          <div class="ctrl">
+            <label><span>Target Max KB</span><span id="kbVal">350 KB</span></label>
+            <input id="targetKb" type="range" min="10" max="1000" step="5" value="350" />
+          </div>
+          <div class="ctrl">
+            <label><span>Scan Filter</span></label>
+            <select id="filterMode">
+              <option value="none">Original</option>
+              <option value="doc">Document Scan (Sharp)</option>
+              <option value="bw">Black & White</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label><span>Brightness</span><span id="brVal">100%</span></label>
+            <input id="brightness" type="range" min="70" max="140" value="100" />
+          </div>
+          <div class="ctrl">
+            <label><span>Contrast</span><span id="ctVal">100%</span></label>
+            <input id="contrast" type="range" min="70" max="160" value="100" />
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl">
+            <label><span>File Name</span></label>
+            <input id="fileName" type="text" value="docfix-export" />
+          </div>
+          <div class="ctrl">
+            <label><span>Page Format</span></label>
+            <select id="pageFormat">
+              <option value="a4">A4 PDF</option>
+              <option value="fit">Auto Fit (Single)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="grid" class="grid"></div>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="exportPdf" class="primary" type="button">Create & Download PDF</button>
+          <button id="clearAll" type="button">Clear List</button>
+        </div>
+
+        <div id="status" class="status">Ready. Photos select karein.</div>
+        <div id="adSlot" class="ad-box">AdMob Ready Slot (Test Mode — Real IDs Play wrapper mein lagayein)</div>
+      </div>
+    </section>
+
+    <section id="viewHistory" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <strong>Saved Exports (Phone Storage)</strong>
+          <button id="wipeHistory" class="danger" type="button">Delete All</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
   </div>
 
   <script>
-    const fileInput = document.getElementById("files");
-    const preview = document.getElementById("preview");
-    const statusEl = document.getElementById("status");
-    const adBanner = document.getElementById("adBanner");
-    const presetButtons = document.querySelectorAll("[data-preset]");
+    const DB_NAME = "docfix_db_v1";
+    const STORE = "exports";
+    let db = null;
+    let lang = "hi";
+    let items = []; // { id, name, file, url, rot, origKb, estKb }
 
-    let currentPreset = "pdf";
-    let selectedFiles = [];
+    const $ = (id) => document.getElementById(id);
 
-    presetButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        presetButtons.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentPreset = btn.dataset.preset;
-        statusEl.textContent = "Selected mode: " + currentPreset;
-      });
-    });
-
-    fileInput.addEventListener("change", () => {
-      selectedFiles = Array.from(fileInput.files || []);
-      preview.innerHTML = "";
-      selectedFiles.forEach((file) => {
-        const url = URL.createObjectURL(file);
-        const div = document.createElement("div");
-        div.className = "thumb";
-        div.innerHTML = `<img src="${url}" alt="" /><div>${(file.size / 1024).toFixed(1)} KB</div>`;
-        preview.appendChild(div);
-      });
-      statusEl.textContent = `${selectedFiles.length} photo(s) ready.`;
-    });
-
-    async function compressImageToTargetKB(file, targetKB, maxWidth = 1200) {
-      const bitmap = await createImageBitmap(file);
-      const scale = Math.min(1, maxWidth / bitmap.width);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-
-      let quality = 0.85;
-      let blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
-
-      while (blob.size / 1024 > targetKB && quality > 0.15) {
-        quality -= 0.08;
-        blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+    const i18n = {
+      hi: {
+        title: "DocFix Pro",
+        sub: "100% Offline • Exam Form KB Fixer • History Saved",
+        privacy: "Privacy Safe: Photos server par upload nahi hoti",
+        exportPdf: "PDF Banayein & Save Karein",
+        ready: "Ready. Photos select karein."
+      },
+      en: {
+        title: "DocFix Pro",
+        sub: "100% Offline • Exam Form KB Fixer • History Saved",
+        privacy: "Privacy Safe: Photos never leave your device",
+        exportPdf: "Create & Download PDF",
+        ready: "Ready. Select images to start."
       }
-      return { blob, width: canvas.width, height: canvas.height };
+    };
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE)) {
+            d.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
     }
 
-    document.getElementById("makePdf").addEventListener("click", async () => {
-      if (!selectedFiles.length) {
-        statusEl.textContent = "Pehle kam se kam 1 photo select karein.";
+    async function saveHistoryEntry(entry) {
+      if (!db) await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).add(entry);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getHistoryEntries() {
+      if (!db) await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve((req.result || []).reverse());
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteHistoryEntry(id) {
+      if (!db) await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function wipeHistory() {
+      if (!db) await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function applyLang() {
+      const t = i18n[lang];
+      $("titleTxt").textContent = t.title;
+      $("subTxt").textContent = t.sub;
+      $("privacyBadge").textContent = t.privacy;
+      $("exportPdf").textContent = t.exportPdf;
+    }
+
+    function syncSliders() {
+      $("kbVal").textContent = $("targetKb").value + " KB";
+      $("brVal").textContent = $("brightness").value + "%";
+      $("ctVal").textContent = $("contrast").value + "%";
+    }
+
+    function getCssFilter() {
+      const br = $("brightness").value;
+      const ct = $("contrast").value;
+      const mode = $("filterMode").value;
+      let extra = "";
+      if (mode === "doc") extra = " saturate(0.2) contrast(1.25)";
+      if (mode === "bw") extra = " grayscale(1) contrast(1.45)";
+      return `brightness(${br}%) contrast(${ct}%)${extra}`;
+    }
+
+    async function renderProcessedBlob(item, targetKb) {
+      const bitmap = await createImageBitmap(item.file);
+      const rot = ((item.rot % 360) + 360) % 360;
+      const swap = rot === 90 || rot === 270;
+      const srcW = swap ? bitmap.height : bitmap.width;
+      const srcH = swap ? bitmap.width : bitmap.height;
+
+      const maxSide = targetKb <= 25 ? 550 : targetKb <= 60 ? 900 : 1500;
+      const ratio = Math.min(1, maxSide / Math.max(srcW, srcH));
+      const outW = Math.max(1, Math.round(srcW * ratio));
+      const outH = Math.max(1, Math.round(srcH * ratio));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext("2d");
+      ctx.filter = getCssFilter();
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(bitmap, -bitmap.width * ratio / 2, -bitmap.height * ratio / 2, bitmap.width * ratio, bitmap.height * ratio);
+
+      let q = 0.86;
+      let blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+      let guard = 0;
+      while (blob && blob.size / 1024 > targetKb && q > 0.14 && guard < 12) {
+        q -= 0.06;
+        blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+        guard++;
+      }
+      if (bitmap.close) bitmap.close();
+      return { blob, width: outW, height: outH };
+    }
+
+    function renderGrid() {
+      const grid = $("grid");
+      grid.innerHTML = "";
+      const filterCss = getCssFilter();
+
+      items.forEach((it, idx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <img src="${it.url}" style="transform: rotate(${it.rot}deg); filter: ${filterCss};" alt="" />
+          <div class="meta">
+            <span>#${idx + 1} • ${it.origKb}KB</span>
+            <span>${it.estKb ? "~" + it.estKb + "KB" : "Ready"}</span>
+          </div>
+          <div class="actions">
+            <button type="button" data-act="up" data-i="${idx}">↑</button>
+            <button type="button" data-act="dn" data-i="${idx}">↓</button>
+            <button type="button" data-act="rot" data-i="${idx}">↻</button>
+            <button type="button" data-act="jpg" data-i="${idx}">JPG</button>
+            <button type="button" data-act="del" data-i="${idx}">✕</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    async function refreshHistoryUI() {
+      const list = await getHistoryEntries();
+      $("histCount").textContent = String(list.length);
+      const wrap = $("historyList");
+      if (!list.length) {
+        wrap.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>Abhi koi saved file nahi hai.</p>";
         return;
       }
+      wrap.innerHTML = "";
+      list.forEach((row) => {
+        const div = document.createElement("div");
+        div.className = "hist-item";
+        const dateStr = new Date(row.createdAt).toLocaleString();
+        const kb = (row.size / 1024).toFixed(1);
+        div.innerHTML = `
+          <div class="hist-meta">
+            <strong>${row.name}</strong>
+            <small>${row.type.toUpperCase()} • ${kb} KB • ${dateStr}</small>
+          </div>
+          <div class="row">
+            <button type="button" data-dl="${row.id}">Download</button>
+            <button type="button" class="danger" data-rm="${row.id}">Delete</button>
+          </div>
+        `;
+        wrap.appendChild(div);
+      });
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
-      let report = [];
-
-      for (let i = 0; i < selectedFiles.length; i++) {
-        const file = selectedFiles[i];
-        let targetKB = 350;
-        let maxW = 1400;
-        if (currentPreset === "photo50") { targetKB = 45; maxW = 600; }
-        if (currentPreset === "sig20") { targetKB = 18; maxW = 450; }
-
-        const { blob, width, height } = await compressImageToTargetKB(file, targetKB, maxW);
-        const dataUrl = await new Promise((res) => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(blob);
+      wrap.querySelectorAll("[data-dl]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = Number(btn.dataset.dl);
+          const all = await getHistoryEntries();
+          const found = all.find((x) => x.id === id);
+          if (!found) return;
+          const url = URL.createObjectURL(found.blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = found.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
         });
+      });
 
-        const pageW = doc.internal.pageSize.getWidth() - 20;
-        const pageH = doc.internal.pageSize.getHeight() - 20;
-        const ratio = Math.min(pageW / width, pageH / height);
-        const drawW = width * ratio;
-        const drawH = height * ratio;
+      wrap.querySelectorAll("[data-rm]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await deleteHistoryEntry(Number(btn.dataset.rm));
+          refreshHistoryUI();
+        });
+      });
+    }
 
-        if (i > 0) doc.addPage();
-        doc.addImage(dataUrl, "JPEG", (210 - drawW) / 2, 10, drawW, drawH);
-        report.push(`Page ${i + 1}: ~${(blob.size / 1024).toFixed(1)} KB`);
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    $("fileInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        if (!f.type.startsWith("image/")) continue;
+        if (f.size > 25 * 1024 * 1024) {
+          $("status").textContent = `Skipped ${f.name}: 25MB se bada file.`;
+          continue;
+        }
+        items.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: f.name,
+          file: f,
+          url: URL.createObjectURL(f),
+          rot: 0,
+          origKb: Math.round(f.size / 1024),
+          estKb: null
+        });
       }
-
-      doc.save("quick-form-doc.pdf");
-      adBanner.textContent = "Simulated Interstitial Ad Shown (Download complete)";
-      statusEl.textContent = "PDF download ho gayi!\n" + report.join(" | ");
+      renderGrid();
+      $("status").textContent = `${items.length} photo(s) loaded.`;
+      e.target.value = "";
     });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = btn.dataset.preset;
+        if (p === "pdf") { $("targetKb").value = 350; $("filterMode").value = "none"; }
+        if (p === "photo") { $("targetKb").value = 45; $("filterMode").value = "none"; }
+        if (p === "sig") { $("targetKb").value = 18; $("filterMode").value = "bw"; }
+        if (p === "doc") { $("targetKb").value = 180; $("filterMode").value = "doc"; }
+        syncSliders();
+        renderGrid();
+      });
+    });
+
+    ["targetKb", "brightness", "contrast", "filterMode"].forEach((id) => {
+      $(id).addEventListener("input", () => { syncSliders(); renderGrid(); });
+      $(id).addEventListener("change", () => { syncSliders(); renderGrid(); });
+    });
+
+    $("grid").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const i = Number(btn.dataset.i);
+      const act = btn.dataset.act;
+      const it = items[i];
+      if (!it) return;
+
+      if (act === "up" && i > 0) {
+        [items[i - 1], items[i]] = [items[i], items[i - 1]];
+      } else if (act === "dn" && i < items.length - 1) {
+        [items[i + 1], items[i]] = [items[i], items[i + 1]];
+      } else if (act === "rot") {
+        it.rot = (it.rot + 90) % 360;
+      } else if (act === "del") {
+        URL.revokeObjectURL(it.url);
+        items.splice(i, 1);
+      } else if (act === "jpg") {
+        const target = Number($("targetKb").value);
+        const { blob } = await renderProcessedBlob(it, target);
+        const outName = `${($("fileName").value || "docfix")}-${i + 1}.jpg`;
+        downloadBlob(blob, outName);
+        await saveHistoryEntry({ name: outName, type: "jpg", size: blob.size, createdAt: Date.now(), blob });
+        await refreshHistoryUI();
+        $("status").textContent = `JPG saved & added to History: ${outName} (${(blob.size / 1024).toFixed(1)} KB)`;
+        return;
+      }
+      renderGrid();
+    });
+
+    $("clearAll").addEventListener("click", () => {
+      items.forEach((it) => URL.revokeObjectURL(it.url));
+      items = [];
+      renderGrid();
+      $("status").textContent = i18n[lang].ready;
+    });
+
+    $("exportPdf").addEventListener("click", async () => {
+      if (!items.length) {
+        $("status").textContent = "Pehle kam se kam 1 photo select karein.";
+        return;
+      }
+      try {
+        $("exportPdf").disabled = true;
+        $("status").textContent = "Processing pages...";
+        const { jsPDF } = window.jspdf;
+        const target = Number($("targetKb").value);
+        const mode = $("pageFormat").value;
+        let doc = null;
+        const report = [];
+
+        for (let i = 0; i < items.length; i++) {
+          const { blob, width, height } = await renderProcessedBlob(items[i], target);
+          items[i].estKb = Math.round(blob.size / 1024);
+
+          const dataUrl = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => res(r.result);
+            r.onerror = rej;
+            r.readAsDataURL(blob);
+          });
+
+          if (mode === "fit") {
+            const orient = width >= height ? "l" : "p";
+            if (!doc) doc = new jsPDF({ orientation: orient, unit: "px", format: [width, height] });
+            else doc.addPage([width, height], orient);
+            doc.addImage(dataUrl, "JPEG", 0, 0, width, height);
+          } else {
+            if (!doc) doc = new jsPDF({ unit: "mm", format: "a4" });
+            else doc.addPage();
+            const pw = doc.internal.pageSize.getWidth() - 16;
+            const ph = doc.internal.pageSize.getHeight() - 16;
+            const sc = Math.min(pw / width, ph / height);
+            const dw = width * sc;
+            const dh = height * sc;
+            doc.addImage(dataUrl, "JPEG", (210 - dw) / 2, 8, dw, dh);
+          }
+          report.push(`P${i + 1}: ${items[i].estKb}KB`);
+        }
+
+        const pdfBlob = doc.output("blob");
+        const base = ($("fileName").value || "docfix-export").replace(/[^a-zA-Z0-9-_]/g, "_");
+        const outName = `${base}.pdf`;
+        downloadBlob(pdfBlob, outName);
+
+        await saveHistoryEntry({ name: outName, type: "pdf", size: pdfBlob.size, createdAt: Date.now(), blob: pdfBlob });
+        await refreshHistoryUI();
+        renderGrid();
+
+        $("adSlot").textContent = "AdMob Interstitial Hook Triggered (Post-Export)";
+        $("status").textContent = `PDF Ready & History Saved: ${outName} (${(pdfBlob.size / 1024).toFixed(1)} KB)\n${report.join(" | ")}`;
+      } catch (err) {
+        $("status").textContent = "Error: " + (err && err.message ? err.message : "Export failed");
+      } finally {
+        $("exportPdf").disabled = false;
+      }
+    });
+
+    $("tabEditor").addEventListener("click", () => {
+      $("tabEditor").classList.add("active");
+      $("tabHistory").classList.remove("active");
+      $("viewEditor").classList.remove("hidden");
+      $("viewHistory").classList.add("hidden");
+    });
+
+    $("tabHistory").addEventListener("click", async () => {
+      $("tabHistory").classList.add("active");
+      $("tabEditor").classList.remove("active");
+      $("viewHistory").classList.remove("hidden");
+      $("viewEditor").classList.add("hidden");
+      await refreshHistoryUI();
+    });
+
+    $("wipeHistory").addEventListener("click", async () => {
+      await wipeHistory();
+      await refreshHistoryUI();
+    });
+
+    $("langBtn").addEventListener("click", () => {
+      lang = lang === "hi" ? "en" : "hi";
+      applyLang();
+    });
+
+    (async () => {
+      syncSliders();
+      applyLang();
+      await openDb();
+      await refreshHistoryUI();
+    })();
   </script>
 </body>
 </html>

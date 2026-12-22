@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d131d" />
   <meta name="description" content="SnapForm Studio — Original client-side document scanner, exam form KB fixer, and AI Photo Lab." />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <title>SnapForm Studio — Scan, Lab &amp; KB Fixer</title>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
@@ -642,6 +643,9 @@
 
     window.addEventListener("load", async () => {
       await openDb(); renderFiles();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
       setTimeout(() => { document.getElementById("splashBar").style.width = "100%"; }, 100);
       setTimeout(() => { document.getElementById("splash").classList.add("hidden"); }, 1200);
     });

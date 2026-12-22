@@ -6,151 +6,107 @@
   <meta name="theme-color" content="#0d131d" />
   <title>Image to PDF Converter</title>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
   <style>
     :root {
-      --bg: #0d131d;
-      --surface: #151d2a;
-      --card: #1b2434;
-      --accent: #f05a33;
-      --text: #f8fafc;
-      --muted: #8b9bb4;
-      --border: #273245;
-      --nav: #141c28;
+      --bg: #0d131d; --surface: #151d2a; --card: #1b2434; --accent: #f05a33;
+      --text: #f8fafc; --muted: #8b9bb4; --border: #273245; --nav: #141c28;
     }
     body.light {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --card: #e2e8f0;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --nav: #ffffff;
+      --bg: #f1f5f9; --surface: #ffffff; --card: #e2e8f0; --text: #0f172a;
+      --muted: #475569; --border: #cbd5e1; --nav: #ffffff;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; transition: background .2s, color .2s; }
     .hidden { display: none !important; }
 
-    /* Splash */
-    #splash {
-      position: fixed; inset: 0; background: #0d131d; color: #fff; z-index: 100;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-    }
-    .app-logo {
-      width: 68px; height: 68px; border-radius: 16px; background: var(--accent);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff;
-    }
+    #splash { position: fixed; inset: 0; background: #0d131d; color: #fff; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .app-logo { width: 68px; height: 68px; border-radius: 16px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff; }
     .bar { width: 190px; height: 4px; background: #263143; border-radius: 99px; overflow: hidden; }
     .bar > div { width: 0%; height: 100%; background: var(--accent); transition: width 1s ease; }
 
-    /* Header */
-    header {
-      position: sticky; top: 0; z-index: 20; background: var(--bg);
-      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
-    }
+    header { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
     header h1 { margin: 0; font-size: 22px; font-weight: 700; }
-    .hdr-right { display: flex; align-items: center; gap: 10px; }
     .icon-btn { border: none; background: transparent; color: var(--text); font-size: 19px; cursor: pointer; padding: 6px; }
-
     .container { padding: 0 14px; }
-    .search-box {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 14px;
-    }
+    .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 14px; }
 
-    /* Grids */
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 6px 0 14px; }
     .grid-list { display: flex; flex-direction: column; gap: 8px; }
     .grid-list .tile { flex-direction: row; text-align: left; padding: 8px; background: var(--card); border-radius: 12px; }
-    .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; }
-    .tile-ico {
-      width: 52px; height: 52px; border-radius: 14px; background: var(--card); flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 22px; border: 1px solid var(--border);
-    }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; position: relative; }
+    .tile-ico { width: 52px; height: 52px; border-radius: 14px; background: var(--card); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; border: 1px solid var(--border); position: relative; overflow: hidden; }
     .tile span { font-size: 11px; color: var(--text); line-height: 1.2; opacity: 0.92; }
 
+    /* Animated Photo Edit Highlight */
+    .tile-highlight .tile-ico {
+      border: 2px solid #fb923c;
+      background: linear-gradient(135deg, #f05a33, #f59e0b);
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(240, 90, 51, 0.75);
+      animation: editPulse 1.8s infinite, editFloat 2.6s ease-in-out infinite;
+    }
+    .tile-highlight .tile-ico::after {
+      content: "";
+      position: absolute; top: -40%; left: -120%; width: 65%; height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      transform: rotate(22deg);
+      animation: sheenSlide 2.4s infinite;
+    }
+    .tile-highlight span { color: #fdba74; font-weight: 700; }
+    .new-pill {
+      position: absolute; top: -6px; right: -4px; background: #22c55e; color: #052e16;
+      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; z-index: 2;
+      animation: badgeBounce 1.5s infinite;
+    }
+    @keyframes editPulse {
+      0% { box-shadow: 0 0 0 0 rgba(240, 90, 51, 0.75); }
+      70% { box-shadow: 0 0 0 11px rgba(240, 90, 51, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(240, 90, 51, 0); }
+    }
+    @keyframes editFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes sheenSlide {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+    @keyframes badgeBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
     .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
-    .empty {
-      text-align: center; padding: 34px 16px; color: var(--muted); font-size: 13px;
-      background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
-    }
-    .file-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 8px;
-    }
+    .empty { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 13px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); }
+    .file-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
     .file-row small { color: var(--muted); display: block; font-size: 11px; }
-    .mini-btn {
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
-      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
+    .mini-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .mini-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    /* Filter chips */
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
-    .chip {
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
-    }
+    .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    /* Cards & Settings */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .setting-row {
-      display: flex; justify-content: space-between; align-items: center; padding: 13px 0;
-      border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer;
-    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; }
     .setting-row:last-child { border-bottom: none; }
     .toggle { width: 44px; height: 24px; border-radius: 99px; background: #475569; position: relative; transition: background .2s; }
-    .toggle::after {
-      content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff;
-      top: 3px; left: 3px; transition: transform .2s;
-    }
+    .toggle::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .2s; }
     .toggle.on { background: var(--accent); }
     .toggle.on::after { transform: translateX(20px); }
 
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav);
-      border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around;
-      padding: 8px 10px 12px; z-index: 30;
-    }
-    .nav-btn {
-      border: none; background: transparent; color: var(--muted); font-size: 11px;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; padding: 8px 10px 12px; z-index: 30; }
+    .nav-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600; }
     .nav-btn.active { color: var(--accent); }
     .nav-btn .ico { font-size: 19px; }
-    .fab-cam {
-      width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent);
-      color: #fff; font-size: 22px; box-shadow: 0 6px 18px rgba(240,90,51,0.45); cursor: pointer;
-    }
+    .fab-cam { width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 22px; box-shadow: 0 6px 18px rgba(240,90,51,0.45); cursor: pointer; }
 
-    /* Import Sheet */
-    #importSheet {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60;
-      display: flex; align-items: flex-end;
-    }
-    .sheet-body {
-      width: 100%; background: var(--surface); border-radius: 18px 18px 0 0; padding: 18px; border-top: 1px solid var(--border);
-    }
-    .sheet-opt {
-      display: flex; justify-content: space-between; align-items: center; padding: 14px;
-      border-radius: 12px; background: var(--card); margin-top: 10px; cursor: pointer;
-    }
+    #importSheet { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60; display: flex; align-items: flex-end; }
+    .sheet-body { width: 100%; background: var(--surface); border-radius: 18px 18px 0 0; padding: 18px; border-top: 1px solid var(--border); }
+    .sheet-opt { display: flex; justify-content: space-between; align-items: center; padding: 14px; border-radius: 12px; background: var(--card); margin-top: 10px; cursor: pointer; }
 
-    /* Camera Screen */
-    #cameraScreen {
-      position: fixed; inset: 0; background: #000; color: #fff; z-index: 80;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .cam-top {
-      display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
-      background: linear-gradient(180deg, rgba(0,0,0,.7), transparent); z-index: 3;
-    }
-    .cam-top button {
-      border: none; background: rgba(0,0,0,.35); color: #fff; width: 38px; height: 38px;
-      border-radius: 50%; font-size: 18px; cursor: pointer;
-    }
+    #cameraScreen { position: fixed; inset: 0; background: #000; color: #fff; z-index: 80; display: flex; flex-direction: column; justify-content: space-between; }
+    .cam-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: linear-gradient(180deg, rgba(0,0,0,.7), transparent); z-index: 3; }
+    .cam-top button { border: none; background: rgba(0,0,0,.35); color: #fff; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; }
     .cam-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     #camVideo { width: 100%; height: 100%; object-fit: cover; }
     .cam-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
@@ -177,7 +133,6 @@
     .shutter { width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); cursor: pointer; position: relative; }
     .queue-badge { position: absolute; top: -6px; right: -6px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; min-width: 22px; height: 22px; border-radius: 99px; display: flex; align-items: center; justify-content: center; }
 
-    /* Editor Modal & Photo Lab */
     #editorModal { position: fixed; inset: 0; background: var(--bg); z-index: 70; overflow-y: auto; padding: 14px; }
     .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .thumb { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 11px; }
@@ -188,39 +143,36 @@
     select, input[type="range"], input[type="text"] { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-top: 4px; }
     .lab-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .swatch { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #fff; cursor: pointer; }
-    #labCanvas { width: 100%; max-height: 260px; object-fit: contain; background: #0a0f18; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; }
+    #labCanvas { width: 100%; max-height: 290px; object-fit: contain; background: #0a0f18; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; touch-action: none; }
   </style>
 </head>
 <body>
 
-  <!-- Splash (No Paywall) -->
   <div id="splash">
     <div class="app-logo">PDF</div>
     <div style="font-size:20px;font-weight:700;">Image to PDF Converter</div>
-    <div style="font-size:12px;color:#94a3b8;">Scanner, Photo Lab &amp; Form Size Fixer</div>
+    <div style="font-size:12px;color:#94a3b8;">Scanner, AI Photo Lab &amp; Form Size Fixer</div>
     <div class="bar"><div id="splashBar"></div></div>
   </div>
 
-  <!-- Header -->
   <header>
     <h1 id="hdrTitle">Home</h1>
-    <div class="hdr-right">
-      <button class="icon-btn" onclick="toggleSearch()" title="Search">🔍</button>
-      <button class="icon-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" onclick="toggleSearch()">🔍</button>
+      <button class="icon-btn" onclick="switchTab('settings')">⚙️</button>
     </div>
   </header>
 
   <main class="container">
     <input id="globalSearch" class="search-box hidden" placeholder="Search saved files..." oninput="renderFiles()" />
 
-    <!-- HOME -->
     <section id="tab-home">
       <div class="grid4">
         <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">📄</div><span>Image to PDF</span></div>
         <div class="tile" onclick="openCamera('Document')"><div class="tile-ico">🧾</div><span>Scan Doc</span></div>
         <div class="tile" onclick="openImportSheet()"><div class="tile-ico">📁</div><span>Import Files</span></div>
         <div class="tile" onclick="openEditor('photo')"><div class="tile-ico">📉</div><span>Compress</span></div>
-        <div class="tile" onclick="openEditor('pdf', true)"><div class="tile-ico">🎨</div><span>Photo Edit</span></div>
+        <div class="tile tile-highlight" onclick="openEditor('pdf', true)"><span class="new-pill">AI</span><div class="tile-ico">🎨</div><span>Photo Edit</span></div>
         <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">🗂️</div><span>Merge PDF</span></div>
         <div class="tile" onclick="openCamera('ID Card')"><div class="tile-ico">🪪</div><span>ID Card</span></div>
         <div class="tile" onclick="switchTab('tools')"><div class="tile-ico">🧩</div><span>More</span></div>
@@ -230,7 +182,6 @@
       <div id="recentList"></div>
     </section>
 
-    <!-- ALL FILES -->
     <section id="tab-files" class="hidden">
       <div class="chips">
         <button class="chip active" onclick="filterFiles('all', this)">All</button>
@@ -240,7 +191,6 @@
       <div id="allFilesList"></div>
     </section>
 
-    <!-- TOOLS -->
     <section id="tab-tools" class="hidden">
       <div class="section-title">
         <span>Scan</span>
@@ -254,11 +204,10 @@
           <div class="tile" onclick="openCamera('Passport')"><div class="tile-ico">🛂</div><span>Passport</span></div>
           <div class="tile" onclick="openCamera('ID Card')"><div class="tile-ico">🪪</div><span>ID Card</span></div>
           <div class="tile" onclick="openCamera('ID Photo')"><div class="tile-ico">🤳</div><span>ID Photo</span></div>
-          <div class="tile" onclick="openEditor('photo', true)"><div class="tile-ico">🎨</div><span>Photo Lab</span></div>
+          <div class="tile tile-highlight" onclick="openEditor('photo', true)"><span class="new-pill">AI</span><div class="tile-ico">🎨</div><span>Photo Edit</span></div>
           <div class="tile" onclick="openImportSheet()"><div class="tile-ico">📁</div><span>Import Files</span></div>
         </div>
       </div>
-
       <div class="section-title">PDF Tools</div>
       <div class="card">
         <div class="grid4" id="pdfToolsGrid" style="padding:0;">
@@ -267,78 +216,49 @@
           <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">✂️</div><span>Split PDF</span></div>
           <div class="tile" onclick="openEditor('sig')"><div class="tile-ico">✍️</div><span>Signature</span></div>
           <div class="tile" onclick="openCamera('Extract Text')"><div class="tile-ico">🔤</div><span>OCR Text</span></div>
-          <div class="tile" onclick="openEditor('pdf', true)"><div class="tile-ico">✂️</div><span>BG Studio</span></div>
+          <div class="tile tile-highlight" onclick="openEditor('pdf', true)"><div class="tile-ico">✂️</div><span>BG Studio</span></div>
         </div>
       </div>
     </section>
 
-    <!-- SETTINGS -->
     <section id="tab-settings" class="hidden">
       <div class="section-title">Scanning</div>
       <div class="card">
-        <div class="setting-row" onclick="toggleSetting('autoEnhance')">
-          <span>Auto-enhance scans</span>
-          <div class="toggle on" id="tgl-autoEnhance"></div>
-        </div>
-        <div class="setting-row" onclick="toggleSetting('autoCapture')">
-          <span>Auto-capture</span>
-          <div class="toggle" id="tgl-autoCapture"></div>
-        </div>
+        <div class="setting-row" onclick="toggleSetting('autoEnhance')"><span>Auto-enhance scans</span><div class="toggle on" id="tgl-autoEnhance"></div></div>
+        <div class="setting-row" onclick="toggleSetting('autoCapture')"><span>Auto-capture</span><div class="toggle" id="tgl-autoCapture"></div></div>
       </div>
-
       <div class="section-title">General</div>
       <div class="card">
-        <div class="setting-row" onclick="toggleLang()">
-          <span>Language</span>
-          <span id="langVal" style="color:var(--muted);">English &gt;</span>
-        </div>
-        <div class="setting-row" onclick="toggleTheme()">
-          <span>Theme</span>
-          <span id="themeVal" style="color:var(--muted);">Dark &gt;</span>
-        </div>
+        <div class="setting-row" onclick="toggleTheme()"><span>Theme</span><span id="themeVal" style="color:var(--muted);">Dark &gt;</span></div>
       </div>
-
       <div class="section-title">Support</div>
       <div class="card">
         <div class="setting-row" onclick="shareApp()"><span>Share App</span><span>&gt;</span></div>
-        <div class="setting-row" onclick="alert('100% Offline/Client-side: Photos server par upload nahi hoti.')"><span>Privacy Policy</span><span>&gt;</span></div>
+        <div class="setting-row" onclick="alert('100% Offline PDF &amp; Brush; AI BG uses MediaPipe when online.')"><span>Privacy Policy</span><span>&gt;</span></div>
         <div class="setting-row" onclick="wipeAll()"><span style="color:#f87171;">Clear Saved History</span><span>🗑️</span></div>
       </div>
     </section>
   </main>
 
-  <!-- Import Bottom Sheet -->
   <div id="importSheet" class="hidden" onclick="if(event.target===this) closeImportSheet()">
     <div class="sheet-body">
       <strong style="font-size:16px;">Import Files</strong>
-      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();">
-        <div><b>Device files</b><div style="font-size:12px;color:var(--muted);">Select one or more images</div></div>
-        <span>&gt;</span>
-      </div>
-      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();">
-        <div><b>Gallery</b><div style="font-size:12px;color:var(--muted);">Image to PDF or Photo Lab</div></div>
-        <span>&gt;</span>
-      </div>
+      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();"><div><b>Device files</b><div style="font-size:12px;color:var(--muted);">Select images</div></div><span>&gt;</span></div>
+      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();"><div><b>Gallery</b><div style="font-size:12px;color:var(--muted);">Image to PDF or Photo Edit</div></div><span>&gt;</span></div>
     </div>
   </div>
 
-  <!-- Camera Screen -->
   <div id="cameraScreen" class="hidden">
     <div class="cam-top">
       <button onclick="closeCamera()">✕</button>
-      <div style="display:flex;gap:8px;">
-        <button id="flashBtn" onclick="toggleFlash()">⚡</button>
-        <button onclick="alert('Camera Resolution: Auto HD • Offline Mode')">⋮</button>
-      </div>
+      <div style="display:flex;gap:8px;"><button id="flashBtn" onclick="toggleFlash()">⚡</button><button onclick="alert('Auto HD • Offline Mode')">⋮</button></div>
     </div>
-
     <div class="cam-stage">
       <video id="camVideo" autoplay playsinline muted></video>
       <canvas id="camCanvas" class="hidden"></canvas>
       <div class="cam-overlay" id="camOverlay"></div>
       <div class="cam-subbar" id="camSubbar"></div>
     </div>
-
     <div class="cam-bottom">
       <div class="mode-scroll" id="modeScroll">
         <button class="mode-btn" data-m="Book" onclick="setCamMode('Book')">Book</button>
@@ -357,19 +277,16 @@
   </div>
 
   <input id="pickInput" type="file" accept="image/*" multiple class="hidden" />
-  <canvas id="camCanvasHidden" class="hidden"></canvas>
 
-  <!-- Editor Modal -->
   <div id="editorModal" class="hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:18px;">Editor, Photo Lab &amp; PDF</strong>
+      <strong style="font-size:18px;">Editor, AI Photo Lab &amp; PDF</strong>
       <button class="mini-btn" onclick="closeEditor()">Close</button>
     </div>
 
-    <!-- Photo Lab Section -->
     <div class="card" id="photoLabCard">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>🎨 Photo Lab (Filters &amp; BG)</strong>
+        <strong>🎨 Photo Edit (AI BG + Brush)</strong>
         <button class="mini-btn" onclick="resetLab()">Reset</button>
       </div>
 
@@ -383,23 +300,24 @@
       </div>
 
       <div class="lab-grid2">
-        <div>
-          <label style="font-size:11px;color:var(--muted);">Brightness: <b id="labBrV">100%</b></label>
-          <input id="labBr" type="range" min="60" max="150" value="100" oninput="labBrV.textContent=this.value+'%';drawLab()" />
-        </div>
-        <div>
-          <label style="font-size:11px;color:var(--muted);">Contrast: <b id="labCtV">100%</b></label>
-          <input id="labCt" type="range" min="60" max="160" value="100" oninput="labCtV.textContent=this.value+'%';drawLab()" />
-        </div>
+        <div><label style="font-size:11px;color:var(--muted);">Brightness: <b id="labBrV">100%</b></label><input id="labBr" type="range" min="60" max="150" value="100" oninput="labBrV.textContent=this.value+'%';drawLab()" /></div>
+        <div><label style="font-size:11px;color:var(--muted);">Contrast: <b id="labCtV">100%</b></label><input id="labCt" type="range" min="60" max="160" value="100" oninput="labCtV.textContent=this.value+'%';drawLab()" /></div>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
         <span style="font-size:12px;color:var(--muted);">BG:</span>
-        <button class="swatch" style="background:#ffffff;" onclick="setLabBg('#ffffff')" title="White"></button>
-        <button class="swatch" style="background:#1d4ed8;" onclick="setLabBg('#1d4ed8')" title="Blue"></button>
-        <button class="swatch" style="background:#cbd5e1;" onclick="setLabBg('#cbd5e1')" title="Grey"></button>
-        <button class="mini-btn" onclick="setLabBg('transparent')">Transparent</button>
-        <button class="mini-btn active" id="bgRemoveBtn" onclick="tryRemoveBg()">✂️ Auto BG Remove</button>
+        <button class="swatch" style="background:#ffffff;" onclick="setLabBg('#ffffff')"></button>
+        <button class="swatch" style="background:#1d4ed8;" onclick="setLabBg('#1d4ed8')"></button>
+        <button class="swatch" style="background:#cbd5e1;" onclick="setLabBg('#cbd5e1')"></button>
+        <button class="mini-btn" onclick="setLabBg('transparent')">None</button>
+        <button class="mini-btn active" onclick="runAiBgRemove()">✨ AI BG Remove</button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button class="mini-btn" id="toolNoneBtn" onclick="setBrushTool('none')">View</button>
+        <button class="mini-btn" id="toolEraseBtn" onclick="setBrushTool('erase')">Eraser</button>
+        <button class="mini-btn" id="toolRestoreBtn" onclick="setBrushTool('restore')">Restore</button>
+        <input id="brushSize" type="range" min="8" max="60" value="24" style="width:110px;margin:0;" />
       </div>
 
       <canvas id="labCanvas"></canvas>
@@ -407,10 +325,9 @@
         <button class="mini-btn" style="flex:1;padding:9px;" onclick="applyLabToQueue()">+ Add Edited Photo to PDF List</button>
         <button class="mini-btn" style="padding:9px;" onclick="downloadLabJpg()">Save JPG</button>
       </div>
-      <div id="labStatus" style="font-size:11px;color:var(--muted);margin-top:6px;">Select a photo below or from Gallery to edit.</div>
+      <div id="labStatus" style="font-size:11px;color:var(--muted);margin-top:6px;">Gallery ya preview se photo tap karein.</div>
     </div>
 
-    <!-- PDF & Form KB Fixer -->
     <div class="card">
       <div class="chips">
         <button class="chip active" data-p="pdf" onclick="setPreset('pdf', this)">Normal PDF</button>
@@ -420,10 +337,8 @@
       </div>
       <label style="font-size:12px;color:var(--muted);">Target Max KB: <b id="kbLabel">350 KB</b></label>
       <input id="kbRange" type="range" min="10" max="800" step="5" value="350" oninput="kbLabel.textContent=this.value+' KB'" />
-
       <label style="font-size:12px;color:var(--muted);display:block;margin-top:8px;">File Name</label>
       <input id="outName" type="text" value="scan-doc" />
-
       <button class="mini-btn" style="width:100%;margin-top:10px;padding:10px;" onclick="pickInput.click()">+ Add Photos from Gallery</button>
     </div>
 
@@ -432,7 +347,6 @@
     <p id="edStatus" style="font-size:12px;color:var(--muted);text-align:center;"></p>
   </div>
 
-  <!-- Bottom Nav -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
     <button class="nav-btn" id="nav-files" onclick="switchTab('files')"><span class="ico">📁</span>All Files</button>
@@ -441,56 +355,26 @@
   </nav>
 
   <script>
-    const DB_NAME = "pdf_suite_db_v3", STORE = "files";
+    const DB_NAME = "pdf_suite_db_v4", STORE = "files";
     let db, workFiles = [], activeFilter = "all", toolList = false;
-    let camStream = null, facingMode = "environment", flashOn = false;
-    let camMode = "Document", docMulti = false, lang = "en";
+    let camStream = null, facingMode = "environment", flashOn = false, camMode = "Document", docMulti = false;
     const settings = { autoEnhance: true, autoCapture: false };
 
-    // Photo Lab state
     let labSourceImg = null, labMaskCanvas = null, labFilterPreset = "none", labBg = "#ffffff";
+    let brushTool = "none", painting = false, mpSegmenter = null;
 
     function openDb() {
       return new Promise((res, rej) => {
         const r = indexedDB.open(DB_NAME, 1);
-        r.onupgradeneeded = e => {
-          if (!e.target.result.objectStoreNames.contains(STORE))
-            e.target.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
-        };
+        r.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains(STORE)) e.target.result.createObjectStore(STORE, { keyPath: "id", autoIncrement: true }); };
         r.onsuccess = () => { db = r.result; res(db); };
         r.onerror = () => rej(r.error);
       });
     }
-    async function saveFile(obj) {
-      if (!db) await openDb();
-      return new Promise((res, rej) => {
-        const tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).add(obj);
-        tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-      });
-    }
-    async function listFiles() {
-      if (!db) await openDb();
-      return new Promise((res) => {
-        const tx = db.transaction(STORE, "readonly");
-        const q = tx.objectStore(STORE).getAll();
-        q.onsuccess = () => res((q.result || []).reverse());
-      });
-    }
-    async function delFile(id) {
-      if (!db) await openDb();
-      return new Promise((res) => {
-        const tx = db.transaction(STORE, "readwrite");
-        tx.objectStore(STORE).delete(id);
-        tx.oncomplete = res;
-      });
-    }
-    async function wipeAll() {
-      if (!db) await openDb();
-      const tx = db.transaction(STORE, "readwrite");
-      tx.objectStore(STORE).clear();
-      tx.oncomplete = renderFiles;
-    }
+    async function saveFile(obj) { if (!db) await openDb(); return new Promise((res, rej) => { const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).add(obj); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+    async function listFiles() { if (!db) await openDb(); return new Promise((res) => { const tx = db.transaction(STORE, "readonly"); const q = tx.objectStore(STORE).getAll(); q.onsuccess = () => res((q.result || []).reverse()); }); }
+    async function delFile(id) { if (!db) await openDb(); return new Promise((res) => { const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).delete(id); tx.oncomplete = res; }); }
+    async function wipeAll() { if (!db) await openDb(); const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).clear(); tx.oncomplete = renderFiles; }
 
     function switchTab(name) {
       ["home", "files", "tools", "settings"].forEach(t => {
@@ -502,146 +386,73 @@
       document.getElementById("hdrTitle").textContent = titles[name];
       if (name === "home" || name === "files") renderFiles();
     }
-
-    function toggleSearch() {
-      const s = document.getElementById("globalSearch");
-      s.classList.toggle("hidden");
-      if (!s.classList.contains("hidden")) s.focus();
-    }
+    function toggleSearch() { const s = document.getElementById("globalSearch"); s.classList.toggle("hidden"); if (!s.classList.contains("hidden")) s.focus(); }
     function openImportSheet() { document.getElementById("importSheet").classList.remove("hidden"); }
     function closeImportSheet() { document.getElementById("importSheet").classList.add("hidden"); }
-    function toggleToolLayout() {
-      toolList = !toolList;
-      document.getElementById("scanToolsGrid").className = toolList ? "grid-list" : "grid4";
-      document.getElementById("pdfToolsGrid").className = toolList ? "grid-list" : "grid4";
-      document.getElementById("layoutToggle").textContent = toolList ? "Grid View" : "List View";
-    }
-    function toggleSetting(key) {
-      settings[key] = !settings[key];
-      document.getElementById("tgl-" + key).classList.toggle("on", settings[key]);
-    }
-    function toggleTheme() {
-      document.body.classList.toggle("light");
-      document.getElementById("themeVal").textContent = document.body.classList.contains("light") ? "Light >" : "Dark >";
-    }
-    function toggleLang() {
-      lang = lang === "en" ? "hi" : "en";
-      document.getElementById("langVal").textContent = lang === "en" ? "English >" : "Hindi >";
-    }
-    function shareApp() {
-      if (navigator.share) navigator.share({ title: "Image to PDF Converter", url: location.href });
-      else alert("Link: " + location.href);
-    }
+    function toggleToolLayout() { toolList = !toolList; document.getElementById("scanToolsGrid").className = toolList ? "grid-list" : "grid4"; document.getElementById("pdfToolsGrid").className = toolList ? "grid-list" : "grid4"; document.getElementById("layoutToggle").textContent = toolList ? "Grid View" : "List View"; }
+    function toggleSetting(key) { settings[key] = !settings[key]; document.getElementById("tgl-" + key).classList.toggle("on", settings[key]); }
+    function toggleTheme() { document.body.classList.toggle("light"); document.getElementById("themeVal").textContent = document.body.classList.contains("light") ? "Light >" : "Dark >"; }
+    function shareApp() { if (navigator.share) navigator.share({ title: "Image to PDF Converter", url: location.href }); else alert(location.href); }
 
-    /* Camera */
     async function startCameraStream() {
       stopCameraStream();
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         document.getElementById("camVideo").srcObject = camStream;
-      } catch (e) {
-        alert("Camera permission nahi mili — Gallery se photo select kar sakte hain.");
-      }
+      } catch (e) { alert("Camera permission nahi mili — Gallery se photo select karein."); }
     }
     function stopCameraStream() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
-    async function openCamera(mode) {
-      facingMode = mode === "ID Photo" ? "user" : "environment";
-      document.getElementById("cameraScreen").classList.remove("hidden");
-      setCamMode(mode || "Document");
-      await startCameraStream();
-    }
-    function closeCamera() {
-      stopCameraStream();
-      document.getElementById("cameraScreen").classList.add("hidden");
-      if (workFiles.length) openEditor("pdf");
-    }
-    function toggleFlash() {
-      flashOn = !flashOn;
-      document.getElementById("flashBtn").style.background = flashOn ? "#f59e0b" : "rgba(0,0,0,.35)";
-    }
-    function rightCamAction() {
-      if (camMode === "ID Photo" || camMode === "Passport") { facingMode = facingMode === "user" ? "environment" : "user"; startCameraStream(); }
-      else pickInput.click();
-    }
+    async function openCamera(mode) { facingMode = mode === "ID Photo" ? "user" : "environment"; document.getElementById("cameraScreen").classList.remove("hidden"); setCamMode(mode || "Document"); await startCameraStream(); }
+    function closeCamera() { stopCameraStream(); document.getElementById("cameraScreen").classList.add("hidden"); if (workFiles.length) openEditor("pdf"); }
+    function toggleFlash() { flashOn = !flashOn; document.getElementById("flashBtn").style.background = flashOn ? "#f59e0b" : "rgba(0,0,0,.35)"; }
+    function rightCamAction() { if (camMode === "ID Photo" || camMode === "Passport") { facingMode = facingMode === "user" ? "environment" : "user"; startCameraStream(); } else pickInput.click(); }
     function setCamMode(mode) {
       camMode = mode;
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.m === mode));
       const ov = document.getElementById("camOverlay"), sb = document.getElementById("camSubbar");
       const rIco = document.getElementById("rightCamIco"), rLbl = document.getElementById("rightCamLbl");
-      if (mode === "ID Photo" || mode === "Passport") { rIco.textContent = "🔄"; rLbl.textContent = "Switch"; }
-      else { rIco.textContent = "📁"; rLbl.textContent = "Import"; }
+      if (mode === "ID Photo" || mode === "Passport") { rIco.textContent = "🔄"; rLbl.textContent = "Switch"; } else { rIco.textContent = "📁"; rLbl.textContent = "Import"; }
       ov.innerHTML = ""; sb.innerHTML = "";
-      if (mode === "Document") {
-        sb.innerHTML = `<div class="pill-toggle"><button class="${!docMulti?"active":""}" onclick="docMulti=false;setCamMode('Document')">Single</button><button class="${docMulti?"active":""}" onclick="docMulti=true;setCamMode('Document')">Multiple</button></div>`;
-      } else if (mode === "Extract Text") {
-        ov.innerHTML = `<div class="cam-hint-soft">Point the camera at the text you want to extract</div>`;
-      } else if (mode === "ID Card") {
-        ov.innerHTML = `<div class="frame-id"></div>`; sb.innerHTML = `<button class="scan-cta" onclick="capturePhoto()">Scan ID</button>`;
-      } else if (mode === "ID Photo") {
-        ov.innerHTML = `<div class="cam-hint">Move back a little</div><div class="frame-face"></div>`;
-        sb.innerHTML = `<div class="pill-toggle"><button class="active">Passport</button><button onclick="alert('Sizes: Passport (35×45mm), SSC (20–50KB)')">All sizes &gt;</button></div>`;
-      } else if (mode === "Book") { ov.innerHTML = `<div class="frame-book"></div>`; }
-      else if (mode === "Passport") { ov.innerHTML = `<div class="frame-passport"></div>`; }
+      if (mode === "Document") sb.innerHTML = `<div class="pill-toggle"><button class="${!docMulti?"active":""}" onclick="docMulti=false;setCamMode('Document')">Single</button><button class="${docMulti?"active":""}" onclick="docMulti=true;setCamMode('Document')">Multiple</button></div>`;
+      else if (mode === "Extract Text") ov.innerHTML = `<div class="cam-hint-soft">Point the camera at the text you want to extract</div>`;
+      else if (mode === "ID Card") { ov.innerHTML = `<div class="frame-id"></div>`; sb.innerHTML = `<button class="scan-cta" onclick="capturePhoto()">Scan ID</button>`; }
+      else if (mode === "ID Photo") { ov.innerHTML = `<div class="cam-hint">Move back a little</div><div class="frame-face"></div>`; sb.innerHTML = `<div class="pill-toggle"><button class="active">Passport</button><button onclick="alert('Passport 35×45mm • SSC 20–50KB')">All sizes &gt;</button></div>`; }
+      else if (mode === "Book") ov.innerHTML = `<div class="frame-book"></div>`;
+      else if (mode === "Passport") ov.innerHTML = `<div class="frame-passport"></div>`;
       updateQueueBadge();
     }
-    function updateQueueBadge() {
-      const b = document.getElementById("queueBadge");
-      b.textContent = workFiles.length;
-      b.classList.toggle("hidden", workFiles.length === 0);
-    }
+    function updateQueueBadge() { const b = document.getElementById("queueBadge"); b.textContent = workFiles.length; b.classList.toggle("hidden", workFiles.length === 0); }
     async function capturePhoto() {
-      const v = document.getElementById("camVideo"), c = document.getElementById("camCanvas");
+      const v = document.getElementById("camVideo"), c = document.createElement("canvas");
       if (!v.videoWidth) { pickInput.click(); return; }
-      c.width = v.videoWidth; c.height = v.videoHeight;
-      c.getContext("2d").drawImage(v, 0, 0);
+      c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d").drawImage(v, 0, 0);
       const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
-      const f = new File([blob], `scan-${Date.now()}.jpg`, { type: "image/jpeg" });
-      addToQueue(f);
-      if (camMode !== "Document" || !docMulti) {
-        stopCameraStream();
-        document.getElementById("cameraScreen").classList.add("hidden");
-        openEditor(camMode === "ID Photo" ? "photo" : "pdf");
-      }
+      addToQueue(new File([blob], `scan-${Date.now()}.jpg`, { type: "image/jpeg" }));
+      if (camMode !== "Document" || !docMulti) { stopCameraStream(); document.getElementById("cameraScreen").classList.add("hidden"); openEditor(camMode === "ID Photo" ? "photo" : "pdf"); }
     }
-
-    function addToQueue(file) {
-      const item = { file, rot: 0, url: URL.createObjectURL(file) };
-      workFiles.push(item);
-      loadIntoLab(file);
-      renderPreview();
-    }
-
+    function addToQueue(file) { workFiles.push({ file, rot: 0, url: URL.createObjectURL(file) }); loadIntoLab(file); renderPreview(); }
     document.getElementById("pickInput").addEventListener("change", e => {
       Array.from(e.target.files || []).forEach(f => { if (f.type.startsWith("image/")) addToQueue(f); });
-      e.target.value = "";
-      stopCameraStream();
-      document.getElementById("cameraScreen").classList.add("hidden");
-      openEditor("pdf");
+      e.target.value = ""; stopCameraStream(); document.getElementById("cameraScreen").classList.add("hidden"); openEditor("pdf");
     });
 
-    /* Photo Lab */
     async function loadIntoLab(file) {
       labSourceImg = await createImageBitmap(file);
       labMaskCanvas = null;
       drawLab();
-      document.getElementById("labStatus").textContent = "Loaded in Photo Lab: " + file.name;
+      document.getElementById("labStatus").textContent = "Loaded: " + file.name;
     }
-    function setLabPreset(p, el) {
-      labFilterPreset = p;
-      document.querySelectorAll("#photoLabCard .chip").forEach(c => c.classList.remove("active"));
-      if (el) el.classList.add("active");
-      drawLab();
-    }
+    function setLabPreset(p, el) { labFilterPreset = p; document.querySelectorAll("#photoLabCard .chip").forEach(c => c.classList.remove("active")); if (el) el.classList.add("active"); drawLab(); }
     function setLabBg(color) { labBg = color; drawLab(); }
-    function resetLab() {
-      labFilterPreset = "none"; labBg = "#ffffff"; labMaskCanvas = null;
-      document.getElementById("labBr").value = 100; document.getElementById("labBrV").textContent = "100%";
-      document.getElementById("labCt").value = 100; document.getElementById("labCtV").textContent = "100%";
-      drawLab();
+    function resetLab() { labFilterPreset = "none"; labBg = "#ffffff"; labMaskCanvas = null; brushTool = "none"; syncBrushBtns(); document.getElementById("labBr").value = 100; document.getElementById("labBrV").textContent = "100%"; document.getElementById("labCt").value = 100; document.getElementById("labCtV").textContent = "100%"; drawLab(); }
+    function setBrushTool(t) { brushTool = t; syncBrushBtns(); }
+    function syncBrushBtns() {
+      document.getElementById("toolNoneBtn").classList.toggle("active", brushTool === "none");
+      document.getElementById("toolEraseBtn").classList.toggle("active", brushTool === "erase");
+      document.getElementById("toolRestoreBtn").classList.toggle("active", brushTool === "restore");
     }
     function buildLabFilterString() {
-      const br = document.getElementById("labBr").value;
-      const ct = document.getElementById("labCt").value;
+      const br = document.getElementById("labBr").value, ct = document.getElementById("labCt").value;
       let extra = "";
       if (labFilterPreset === "doc") extra = " saturate(0.25) contrast(1.25)";
       if (labFilterPreset === "bw") extra = " grayscale(1) contrast(1.45)";
@@ -650,116 +461,125 @@
       if (labFilterPreset === "vintage") extra = " sepia(0.55) contrast(1.1)";
       return `brightness(${br}%) contrast(${ct}%)${extra}`;
     }
+    function ensureMask(w, h) {
+      if (!labMaskCanvas) {
+        labMaskCanvas = document.createElement("canvas");
+        labMaskCanvas.width = w; labMaskCanvas.height = h;
+        const mctx = labMaskCanvas.getContext("2d");
+        mctx.fillStyle = "#ffffff"; mctx.fillRect(0, 0, w, h);
+      }
+    }
     function drawLab() {
       const c = document.getElementById("labCanvas");
       if (!labSourceImg) return;
-      const maxSide = 900;
-      const sc = Math.min(1, maxSide / Math.max(labSourceImg.width, labSourceImg.height));
-      c.width = Math.max(1, Math.round(labSourceImg.width * sc));
-      c.height = Math.max(1, Math.round(labSourceImg.height * sc));
+      const sc = Math.min(1, 900 / Math.max(labSourceImg.width, labSourceImg.height));
+      const w = Math.max(1, Math.round(labSourceImg.width * sc));
+      const h = Math.max(1, Math.round(labSourceImg.height * sc));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.clearRect(0, 0, w, h);
 
       if (labMaskCanvas) {
-        if (labBg !== "transparent") {
-          ctx.fillStyle = labBg;
-          ctx.fillRect(0, 0, c.width, c.height);
-        }
+        if (labBg !== "transparent") { ctx.fillStyle = labBg; ctx.fillRect(0, 0, w, h); }
         const temp = document.createElement("canvas");
-        temp.width = c.width; temp.height = c.height;
+        temp.width = w; temp.height = h;
         const tctx = temp.getContext("2d");
         tctx.filter = buildLabFilterString();
-        tctx.drawImage(labSourceImg, 0, 0, c.width, c.height);
+        tctx.drawImage(labSourceImg, 0, 0, w, h);
         tctx.globalCompositeOperation = "destination-in";
-        tctx.drawImage(labMaskCanvas, 0, 0, c.width, c.height);
+        tctx.drawImage(labMaskCanvas, 0, 0, w, h);
         ctx.drawImage(temp, 0, 0);
       } else {
         ctx.filter = buildLabFilterString();
-        ctx.drawImage(labSourceImg, 0, 0, c.width, c.height);
+        ctx.drawImage(labSourceImg, 0, 0, w, h);
         ctx.filter = "none";
       }
     }
 
-    async function tryRemoveBg() {
+    async function runAiBgRemove() {
       if (!labSourceImg) { alert("Pehle photo select karein."); return; }
       const st = document.getElementById("labStatus");
-      st.textContent = "Checking on-device segmentation...";
+      st.textContent = "Running AI person segmentation...";
       try {
-        // Lightweight client-side chroma/edge fallback if external MediaPipe isn't bundled
-        const c = document.getElementById("labCanvas");
-        const w = c.width || 400, h = c.height || 400;
-        const mask = document.createElement("canvas");
-        mask.width = w; mask.height = h;
-        const mctx = mask.getContext("2d");
-        mctx.drawImage(labSourceImg, 0, 0, w, h);
-        const imgData = mctx.getImageData(0, 0, w, h);
-        const d = imgData.data;
-        const bgR = d[0], bgG = d[1], bgB = d[2];
-        for (let i = 0; i < d.length; i += 4) {
-          const dist = Math.hypot(d[i] - bgR, d[i+1] - bgG, d[i+2] - bgB);
-          d[i+3] = dist < 38 ? 0 : 255;
+        if (typeof SelfieSegmentation === "undefined") throw new Error("MP unavailable");
+        if (!mpSegmenter) {
+          mpSegmenter = new SelfieSegmentation({ locateFile: (f) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${f}` });
+          mpSegmenter.setOptions({ modelSelection: 1 });
         }
-        mctx.putImageData(imgData, 0, 0);
-        labMaskCanvas = mask;
-        if (labBg === "transparent") labBg = "#ffffff";
-        drawLab();
-        st.textContent = "Basic BG removal applied (solid/flat backgrounds work best).";
+        const temp = document.createElement("canvas");
+        temp.width = labSourceImg.width; temp.height = labSourceImg.height;
+        temp.getContext("2d").drawImage(labSourceImg, 0, 0);
+
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Timeout")), 12000);
+          mpSegmenter.onResults((results) => {
+            clearTimeout(timer);
+            const c = document.getElementById("labCanvas");
+            const sc = Math.min(1, 900 / Math.max(labSourceImg.width, labSourceImg.height));
+            const w = Math.max(1, Math.round(labSourceImg.width * sc));
+            const h = Math.max(1, Math.round(labSourceImg.height * sc));
+            c.width = w; c.height = h;
+            const mask = document.createElement("canvas");
+            mask.width = w; mask.height = h;
+            const mctx = mask.getContext("2d");
+            mctx.filter = "blur(2px)";
+            mctx.drawImage(results.segmentationMask, 0, 0, w, h);
+            labMaskCanvas = mask;
+            if (labBg === "transparent") labBg = "#ffffff";
+            drawLab();
+            st.textContent = "AI BG removed! Use Eraser/Restore for fine touch-ups.";
+            resolve();
+          });
+          mpSegmenter.send({ image: temp }).catch(reject);
+        });
       } catch (e) {
-        st.textContent = "BG remove failed on this image.";
+        st.textContent = "AI model offline/blocked — Eraser aur Restore brush se manual clean karein.";
       }
     }
 
+    const labCanvasEl = document.getElementById("labCanvas");
+    function paintAt(clientX, clientY) {
+      if (brushTool === "none" || !labSourceImg) return;
+      const rect = labCanvasEl.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * labCanvasEl.width;
+      const y = ((clientY - rect.top) / rect.height) * labCanvasEl.height;
+      ensureMask(labCanvasEl.width, labCanvasEl.height);
+      const mctx = labMaskCanvas.getContext("2d");
+      const r = Number(document.getElementById("brushSize").value) * (labCanvasEl.width / rect.width);
+      mctx.save();
+      mctx.globalCompositeOperation = brushTool === "erase" ? "destination-out" : "source-over";
+      mctx.fillStyle = "#ffffff";
+      mctx.beginPath(); mctx.arc(x, y, r / 2, 0, Math.PI * 2); mctx.fill();
+      mctx.restore();
+      drawLab();
+    }
+    labCanvasEl.addEventListener("pointerdown", e => { if (brushTool === "none") return; painting = true; labCanvasEl.setPointerCapture(e.pointerId); paintAt(e.clientX, e.clientY); });
+    labCanvasEl.addEventListener("pointermove", e => { if (painting) paintAt(e.clientX, e.clientY); });
+    labCanvasEl.addEventListener("pointerup", () => { painting = false; });
+
     async function applyLabToQueue() {
-      const c = document.getElementById("labCanvas");
       if (!labSourceImg) return;
-      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
-      const f = new File([blob], `edited-${Date.now()}.jpg`, { type: "image/jpeg" });
-      workFiles.push({ file: f, rot: 0, url: URL.createObjectURL(f) });
+      const blob = await new Promise(r => labCanvasEl.toBlob(r, "image/jpeg", 0.92));
+      workFiles.push({ file: new File([blob], `edited-${Date.now()}.jpg`, { type: "image/jpeg" }), rot: 0, url: URL.createObjectURL(blob) });
       renderPreview();
       document.getElementById("edStatus").textContent = "Edited photo PDF list mein add ho gayi.";
     }
-
     async function downloadLabJpg() {
-      const c = document.getElementById("labCanvas");
       if (!labSourceImg) return;
-      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+      const blob = await new Promise(r => labCanvasEl.toBlob(r, "image/jpeg", 0.92));
       const name = (document.getElementById("outName").value || "edited") + ".jpg";
-      const u = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = u; a.download = name; a.click();
-      await saveFile({ name, type: "jpg", size: blob.size, at: Date.now(), blob });
-      renderFiles();
+      const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = name; a.click();
+      await saveFile({ name, type: "jpg", size: blob.size, at: Date.now(), blob }); renderFiles();
     }
 
-    /* Editor & PDF */
-    function openEditor(preset, focusLab = false) {
-      document.getElementById("editorModal").classList.remove("hidden");
-      const btn = document.querySelector(`[data-p="${preset}"]`);
-      if (btn) setPreset(preset, btn);
-      renderPreview();
-      if (focusLab) document.getElementById("photoLabCard").scrollIntoView({ behavior: "smooth" });
-    }
+    function openEditor(preset, focusLab = false) { document.getElementById("editorModal").classList.remove("hidden"); const btn = document.querySelector(`[data-p="${preset}"]`); if (btn) setPreset(preset, btn); renderPreview(); if (focusLab) document.getElementById("photoLabCard").scrollIntoView({ behavior: "smooth" }); }
     function closeEditor() { document.getElementById("editorModal").classList.add("hidden"); }
-    function setPreset(p, el) {
-      document.querySelectorAll("[data-p]").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-      const val = p === "sig" ? 18 : p === "photo" ? 45 : p === "doc" ? 180 : 350;
-      document.getElementById("kbRange").value = val;
-      document.getElementById("kbLabel").textContent = val + " KB";
-    }
+    function setPreset(p, el) { document.querySelectorAll("[data-p]").forEach(c => c.classList.remove("active")); el.classList.add("active"); const val = p === "sig" ? 18 : p === "photo" ? 45 : p === "doc" ? 180 : 350; document.getElementById("kbRange").value = val; document.getElementById("kbLabel").textContent = val + " KB"; }
     function renderPreview() {
-      const grid = document.getElementById("previewGrid");
-      grid.innerHTML = "";
+      const grid = document.getElementById("previewGrid"); grid.innerHTML = "";
       workFiles.forEach((it, idx) => {
-        const div = document.createElement("div");
-        div.className = "thumb";
-        div.innerHTML = `
-          <img src="${it.url}" style="transform:rotate(${it.rot}deg);" onclick="loadIntoLab(workFiles[${idx}].file)" />
-          <div style="margin-top:4px;color:var(--muted);">#${idx+1} • ${(it.file.size/1024).toFixed(0)}KB</div>
-          <div class="thumb-acts">
-            <button onclick="moveItem(${idx},-1)">↑</button>
-            <button onclick="itRot(${idx})">↻</button>
-            <button onclick="rmItem(${idx})" style="color:#f87171;">✕</button>
-          </div>`;
+        const div = document.createElement("div"); div.className = "thumb";
+        div.innerHTML = `<img src="${it.url}" style="transform:rotate(${it.rot}deg);" onclick="loadIntoLab(workFiles[${idx}].file)" /><div style="margin-top:4px;color:var(--muted);">#${idx+1} • ${(it.file.size/1024).toFixed(0)}KB</div><div class="thumb-acts"><button onclick="moveItem(${idx},-1)">↑</button><button onclick="itRot(${idx})">↻</button><button onclick="rmItem(${idx})" style="color:#f87171;">✕</button></div>`;
         grid.appendChild(div);
       });
       updateQueueBadge();
@@ -774,57 +594,36 @@
       const srcW = swap ? bmp.height : bmp.width, srcH = swap ? bmp.width : bmp.height;
       const maxS = targetKB <= 25 ? 550 : targetKB <= 60 ? 900 : 1400;
       const sc = Math.min(1, maxS / Math.max(srcW, srcH));
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(srcW * sc)); c.height = Math.max(1, Math.round(srcH * sc));
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(srcW * sc)); c.height = Math.max(1, Math.round(srcH * sc));
       const ctx = c.getContext("2d");
       if (settings.autoEnhance && targetKB > 60) ctx.filter = "contrast(1.2) saturate(0.4)";
-      ctx.translate(c.width / 2, c.height / 2);
-      ctx.rotate((item.rot * Math.PI) / 180);
+      ctx.translate(c.width / 2, c.height / 2); ctx.rotate((item.rot * Math.PI) / 180);
       ctx.drawImage(bmp, -bmp.width * sc / 2, -bmp.height * sc / 2, bmp.width * sc, bmp.height * sc);
       let q = 0.85, blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
       while (blob.size / 1024 > targetKB && q > 0.14) { q -= 0.07; blob = await new Promise(r => c.toBlob(r, "image/jpeg", q)); }
       return { blob, w: c.width, h: c.height };
     }
-
     async function exportPdf() {
-      if (!workFiles.length) { document.getElementById("edStatus").textContent = "Pehle photo select ya add karein."; return; }
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit: "mm", format: "a4" });
-      const target = Number(document.getElementById("kbRange").value);
+      if (!workFiles.length) { document.getElementById("edStatus").textContent = "Pehle photo select karein."; return; }
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" }); const target = Number(document.getElementById("kbRange").value);
       for (let i = 0; i < workFiles.length; i++) {
         const { blob, w, h } = await compressToKB(workFiles[i], target);
         const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
-        const sc = Math.min(194 / w, 281 / h);
-        if (i > 0) doc.addPage();
-        doc.addImage(url, "JPEG", (210 - w * sc) / 2, 8, w * sc, h * sc);
+        const sc = Math.min(194 / w, 281 / h); if (i > 0) doc.addPage(); doc.addImage(url, "JPEG", (210 - w * sc) / 2, 8, w * sc, h * sc);
       }
-      const blob = doc.output("blob");
-      const name = (document.getElementById("outName").value || "scan-doc") + ".pdf";
-      const dl = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = dl; a.download = name; a.click();
+      const blob = doc.output("blob"); const name = (document.getElementById("outName").value || "scan-doc") + ".pdf";
+      const dl = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = dl; a.download = name; a.click();
       await saveFile({ name, type: "pdf", size: blob.size, at: Date.now(), blob });
-      workFiles.forEach(x => URL.revokeObjectURL(x.url));
-      workFiles = []; renderPreview(); closeEditor(); switchTab("home");
+      workFiles.forEach(x => URL.revokeObjectURL(x.url)); workFiles = []; renderPreview(); closeEditor(); switchTab("home");
     }
-
-    function filterFiles(type, el) {
-      activeFilter = type;
-      el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-      renderFiles();
-    }
+    function filterFiles(type, el) { activeFilter = type; el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active")); el.classList.add("active"); renderFiles(); }
     async function renderFiles() {
       const q = (document.getElementById("globalSearch").value || "").toLowerCase();
-      let all = await listFiles();
-      if (q) all = all.filter(x => x.name.toLowerCase().includes(q));
+      let all = await listFiles(); if (q) all = all.filter(x => x.name.toLowerCase().includes(q));
       document.getElementById("recentCount").textContent = all.length;
-      document.getElementById("recentList").innerHTML = all.length
-        ? all.slice(0, 6).map(x => `<div class="file-row"><div><b>${x.name}</b><small>${(x.size/1024).toFixed(1)} KB</small></div><div style="display:flex;gap:6px;"><button class="mini-btn" onclick="dlSaved(${x.id})">Save</button><button class="mini-btn" onclick="rmSaved(${x.id})">✕</button></div></div>`).join("")
-        : `<div class="empty">No documents yet.<br>Tap camera or Image to PDF to start.</div>`;
+      document.getElementById("recentList").innerHTML = all.length ? all.slice(0, 6).map(x => `<div class="file-row"><div><b>${x.name}</b><small>${(x.size/1024).toFixed(1)} KB</small></div><div style="display:flex;gap:6px;"><button class="mini-btn" onclick="dlSaved(${x.id})">Save</button><button class="mini-btn" onclick="rmSaved(${x.id})">✕</button></div></div>`).join("") : `<div class="empty">No documents yet.</div>`;
       const filtered = activeFilter === "all" ? all : all.filter(x => x.type === activeFilter);
-      document.getElementById("allFilesList").innerHTML = filtered.length
-        ? filtered.map(x => `<div class="file-row"><div><b>${x.name}</b><small>${x.type.toUpperCase()} • ${(x.size/1024).toFixed(1)} KB</small></div><div style="display:flex;gap:6px;"><button class="mini-btn" onclick="dlSaved(${x.id})">Save</button><button class="mini-btn" onclick="rmSaved(${x.id})">✕</button></div></div>`).join("")
-        : `<div class="empty">No saved files here yet.</div>`;
+      document.getElementById("allFilesList").innerHTML = filtered.length ? filtered.map(x => `<div class="file-row"><div><b>${x.name}</b><small>${x.type.toUpperCase()} • ${(x.size/1024).toFixed(1)} KB</small></div><div style="display:flex;gap:6px;"><button class="mini-btn" onclick="dlSaved(${x.id})">Save</button><button class="mini-btn" onclick="rmSaved(${x.id})">✕</button></div></div>`).join("") : `<div class="empty">No saved files here yet.</div>`;
     }
     async function dlSaved(id) { const all = await listFiles(); const f = all.find(x => x.id === id); if (!f) return; const u = URL.createObjectURL(f.blob); const a = document.createElement("a"); a.href = u; a.download = f.name; a.click(); }
     async function rmSaved(id) { await delFile(id); renderFiles(); }

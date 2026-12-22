@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0d131d" />
-  <title>Image to PDF Converter</title>
+  <meta name="description" content="SnapForm Studio — Original client-side document scanner, exam form KB fixer, and AI Photo Lab." />
+  <title>SnapForm Studio — Scan, Lab &amp; KB Fixer</title>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
   <style>
@@ -21,17 +22,18 @@
     .hidden { display: none !important; }
 
     #splash { position: fixed; inset: 0; background: #0d131d; color: #fff; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-    .app-logo { width: 68px; height: 68px; border-radius: 16px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff; }
+    .app-logo { width: 72px; height: 72px; border-radius: 18px; background: linear-gradient(135deg, #f05a33, #f59e0b); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(240,90,51,.35); }
     .bar { width: 190px; height: 4px; background: #263143; border-radius: 99px; overflow: hidden; }
     .bar > div { width: 0%; height: 100%; background: var(--accent); transition: width 1s ease; }
 
-    header { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
-    header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .brand-hdr { display: flex; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; }
     .icon-btn { border: none; background: transparent; color: var(--text); font-size: 19px; cursor: pointer; padding: 6px; }
     .container { padding: 0 14px; }
-    .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 14px; }
+    .search-box { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); margin: 10px 0; font-size: 14px; }
 
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 6px 0 14px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 10px 0 14px; }
     .grid-list { display: flex; flex-direction: column; gap: 8px; }
     .grid-list .tile { flex-direction: row; text-align: left; padding: 8px; background: var(--card); border-radius: 12px; }
     .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; position: relative; }
@@ -59,23 +61,10 @@
       font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; z-index: 2;
       animation: badgeBounce 1.5s infinite;
     }
-    @keyframes editPulse {
-      0% { box-shadow: 0 0 0 0 rgba(240, 90, 51, 0.75); }
-      70% { box-shadow: 0 0 0 11px rgba(240, 90, 51, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(240, 90, 51, 0); }
-    }
-    @keyframes editFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    @keyframes sheenSlide {
-      0% { left: -120%; }
-      55%, 100% { left: 160%; }
-    }
-    @keyframes badgeBounce {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.12); }
-    }
+    @keyframes editPulse { 0% { box-shadow: 0 0 0 0 rgba(240,90,51,.75); } 70% { box-shadow: 0 0 0 11px rgba(240,90,51,0); } 100% { box-shadow: 0 0 0 0 rgba(240,90,51,0); } }
+    @keyframes editFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes sheenSlide { 0% { left: -120%; } 55%, 100% { left: 160%; } }
+    @keyframes badgeBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
     .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .empty { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 13px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); }
@@ -93,6 +82,9 @@
     .toggle::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .2s; }
     .toggle.on { background: var(--accent); }
     .toggle.on::after { transform: translateX(20px); }
+
+    .legal-note { font-size: 11px; color: var(--muted); line-height: 1.5; margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+    .legal-note a { color: #fb923c; text-decoration: none; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around; padding: 8px 10px 12px; z-index: 30; }
     .nav-btn { border: none; background: transparent; color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600; }
@@ -148,18 +140,31 @@
 </head>
 <body>
 
+  <!-- Custom Original SVG Brand Mark -->
+  <svg id="brandSvgDef" class="hidden" aria-hidden="true">
+    <symbol id="sf-mark" viewBox="0 0 48 48">
+      <rect x="7" y="5" width="26" height="36" rx="5" fill="none" stroke="#fff" stroke-width="3.2"/>
+      <path d="M14 15h12M14 22h12M14 29h7" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="35" cy="34" r="9" fill="#0d131d" stroke="#fff" stroke-width="2.6"/>
+      <path d="M35 30v8M31 34h8" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
   <div id="splash">
-    <div class="app-logo">PDF</div>
-    <div style="font-size:20px;font-weight:700;">Image to PDF Converter</div>
-    <div style="font-size:12px;color:#94a3b8;">Scanner, AI Photo Lab &amp; Form Size Fixer</div>
+    <div class="app-logo"><svg width="44" height="44"><use href="#sf-mark"/></svg></div>
+    <div style="font-size:20px;font-weight:700;">SnapForm Studio</div>
+    <div style="font-size:12px;color:#94a3b8;">Independent Scan, AI Photo Lab &amp; KB Fixer</div>
     <div class="bar"><div id="splashBar"></div></div>
   </div>
 
   <header>
-    <h1 id="hdrTitle">Home</h1>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <button class="icon-btn" onclick="toggleSearch()">🔍</button>
-      <button class="icon-btn" onclick="switchTab('settings')">⚙️</button>
+    <div class="brand-hdr">
+      <div class="app-logo" style="width:34px;height:34px;border-radius:10px;box-shadow:none;"><svg width="24" height="24"><use href="#sf-mark"/></svg></div>
+      <h1 id="hdrTitle">SnapForm Studio</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="icon-btn" onclick="toggleSearch()" title="Search">🔍</button>
+      <button class="icon-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
     </div>
   </header>
 
@@ -180,6 +185,12 @@
 
       <div class="section-title"><span>Recent (<span id="recentCount">0</span>)</span></div>
       <div id="recentList"></div>
+
+      <div class="legal-note">
+        <strong>Independent Utility Notice:</strong> SnapForm Studio is not affiliated with any government agency or examination board.
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> ·
+        <a href="./THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Open-Source Licenses</a>
+      </div>
     </section>
 
     <section id="tab-files" class="hidden">
@@ -231,10 +242,11 @@
       <div class="card">
         <div class="setting-row" onclick="toggleTheme()"><span>Theme</span><span id="themeVal" style="color:var(--muted);">Dark &gt;</span></div>
       </div>
-      <div class="section-title">Support</div>
+      <div class="section-title">Legal &amp; Support</div>
       <div class="card">
         <div class="setting-row" onclick="shareApp()"><span>Share App</span><span>&gt;</span></div>
-        <div class="setting-row" onclick="alert('100% Offline PDF &amp; Brush; AI BG uses MediaPipe when online.')"><span>Privacy Policy</span><span>&gt;</span></div>
+        <div class="setting-row" onclick="window.open('./privacy.html','_blank','noopener')"><span>Privacy Policy</span><span>&gt;</span></div>
+        <div class="setting-row" onclick="window.open('./THIRD_PARTY_NOTICES.md','_blank','noopener')"><span>Open-Source Licenses</span><span>&gt;</span></div>
         <div class="setting-row" onclick="wipeAll()"><span style="color:#f87171;">Clear Saved History</span><span>🗑️</span></div>
       </div>
     </section>
@@ -251,7 +263,7 @@
   <div id="cameraScreen" class="hidden">
     <div class="cam-top">
       <button onclick="closeCamera()">✕</button>
-      <div style="display:flex;gap:8px;"><button id="flashBtn" onclick="toggleFlash()">⚡</button><button onclick="alert('Auto HD • Offline Mode')">⋮</button></div>
+      <div style="display:flex;gap:8px;"><button id="flashBtn" onclick="toggleFlash()">⚡</button><button onclick="alert('Auto HD • Client-side Processing')">⋮</button></div>
     </div>
     <div class="cam-stage">
       <video id="camVideo" autoplay playsinline muted></video>
@@ -338,7 +350,7 @@
       <label style="font-size:12px;color:var(--muted);">Target Max KB: <b id="kbLabel">350 KB</b></label>
       <input id="kbRange" type="range" min="10" max="800" step="5" value="350" oninput="kbLabel.textContent=this.value+' KB'" />
       <label style="font-size:12px;color:var(--muted);display:block;margin-top:8px;">File Name</label>
-      <input id="outName" type="text" value="scan-doc" />
+      <input id="outName" type="text" value="snapform-doc" />
       <button class="mini-btn" style="width:100%;margin-top:10px;padding:10px;" onclick="pickInput.click()">+ Add Photos from Gallery</button>
     </div>
 
@@ -355,7 +367,7 @@
   </nav>
 
   <script>
-    const DB_NAME = "pdf_suite_db_v4", STORE = "files";
+    const DB_NAME = "snapform_studio_db_v1", STORE = "files";
     let db, workFiles = [], activeFilter = "all", toolList = false;
     let camStream = null, facingMode = "environment", flashOn = false, camMode = "Document", docMulti = false;
     const settings = { autoEnhance: true, autoCapture: false };
@@ -382,7 +394,7 @@
         const nb = document.getElementById("nav-" + t);
         if (nb) nb.classList.toggle("active", t === name);
       });
-      const titles = { home: "Home", files: "All Files", tools: "Tools", settings: "Settings" };
+      const titles = { home: "SnapForm Studio", files: "All Files", tools: "Tools", settings: "Settings" };
       document.getElementById("hdrTitle").textContent = titles[name];
       if (name === "home" || name === "files") renderFiles();
     }
@@ -392,7 +404,7 @@
     function toggleToolLayout() { toolList = !toolList; document.getElementById("scanToolsGrid").className = toolList ? "grid-list" : "grid4"; document.getElementById("pdfToolsGrid").className = toolList ? "grid-list" : "grid4"; document.getElementById("layoutToggle").textContent = toolList ? "Grid View" : "List View"; }
     function toggleSetting(key) { settings[key] = !settings[key]; document.getElementById("tgl-" + key).classList.toggle("on", settings[key]); }
     function toggleTheme() { document.body.classList.toggle("light"); document.getElementById("themeVal").textContent = document.body.classList.contains("light") ? "Light >" : "Dark >"; }
-    function shareApp() { if (navigator.share) navigator.share({ title: "Image to PDF Converter", url: location.href }); else alert(location.href); }
+    function shareApp() { if (navigator.share) navigator.share({ title: "SnapForm Studio", url: location.href }); else alert(location.href); }
 
     async function startCameraStream() {
       stopCameraStream();
@@ -416,7 +428,7 @@
       if (mode === "Document") sb.innerHTML = `<div class="pill-toggle"><button class="${!docMulti?"active":""}" onclick="docMulti=false;setCamMode('Document')">Single</button><button class="${docMulti?"active":""}" onclick="docMulti=true;setCamMode('Document')">Multiple</button></div>`;
       else if (mode === "Extract Text") ov.innerHTML = `<div class="cam-hint-soft">Point the camera at the text you want to extract</div>`;
       else if (mode === "ID Card") { ov.innerHTML = `<div class="frame-id"></div>`; sb.innerHTML = `<button class="scan-cta" onclick="capturePhoto()">Scan ID</button>`; }
-      else if (mode === "ID Photo") { ov.innerHTML = `<div class="cam-hint">Move back a little</div><div class="frame-face"></div>`; sb.innerHTML = `<div class="pill-toggle"><button class="active">Passport</button><button onclick="alert('Passport 35×45mm • SSC 20–50KB')">All sizes &gt;</button></div>`; }
+      else if (mode === "ID Photo") { ov.innerHTML = `<div class="cam-hint">Move back a little</div><div class="frame-face"></div>`; sb.innerHTML = `<div class="pill-toggle"><button class="active">Passport</button><button onclick="alert('Passport 35×45mm • Form KB presets')">All sizes &gt;</button></div>`; }
       else if (mode === "Book") ov.innerHTML = `<div class="frame-book"></div>`;
       else if (mode === "Passport") ov.innerHTML = `<div class="frame-passport"></div>`;
       updateQueueBadge();
@@ -611,7 +623,7 @@
         const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
         const sc = Math.min(194 / w, 281 / h); if (i > 0) doc.addPage(); doc.addImage(url, "JPEG", (210 - w * sc) / 2, 8, w * sc, h * sc);
       }
-      const blob = doc.output("blob"); const name = (document.getElementById("outName").value || "scan-doc") + ".pdf";
+      const blob = doc.output("blob"); const name = (document.getElementById("outName").value || "snapform-doc") + ".pdf";
       const dl = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = dl; a.download = name; a.click();
       await saveFile({ name, type: "pdf", size: blob.size, at: Date.now(), blob });
       workFiles.forEach(x => URL.revokeObjectURL(x.url)); workFiles = []; renderPreview(); closeEditor(); switchTab("home");

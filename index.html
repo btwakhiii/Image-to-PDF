@@ -12,45 +12,35 @@
       --surface: #151d2a;
       --card: #1b2434;
       --accent: #f05a33;
-      --gold: #f59e0b;
       --text: #f8fafc;
       --muted: #8b9bb4;
       --border: #273245;
-      --ok: #16a34a;
+      --nav: #141c28;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --nav: #ffffff;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; transition: background .2s, color .2s; }
     .hidden { display: none !important; }
 
     /* Splash */
     #splash {
-      position: fixed; inset: 0; background: var(--bg); z-index: 90;
+      position: fixed; inset: 0; background: #0d131d; color: #fff; z-index: 100;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
     }
     .app-logo {
       width: 68px; height: 68px; border-radius: 16px; background: var(--accent);
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #fff;
     }
-    .bar { width: 180px; height: 4px; background: #263143; border-radius: 99px; overflow: hidden; }
-    .bar > div { width: 0%; height: 100%; background: var(--accent); transition: width 1.1s ease; }
-
-    /* Paywall */
-    #paywall {
-      position: fixed; inset: 0; background: #f8fafc; color: #0f172a; z-index: 80;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 18px;
-    }
-    .pw-top { display: flex; justify-content: space-between; align-items: center; }
-    .pw-close { border: none; background: #e2e8f0; color: #334155; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-    .pw-hero { text-align: center; padding: 12px 6px; }
-    .pw-card {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px;
-      margin: 10px 0; font-size: 13px; color: #334155; line-height: 1.5;
-    }
-    .pw-card b { color: #0f172a; display: block; font-size: 15px; margin-bottom: 4px; }
-    .pw-btn {
-      width: 100%; border: none; border-radius: 99px; padding: 15px;
-      background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
-    }
+    .bar { width: 190px; height: 4px; background: #263143; border-radius: 99px; overflow: hidden; }
+    .bar > div { width: 0%; height: 100%; background: var(--accent); transition: width 1s ease; }
 
     /* Header */
     header {
@@ -59,30 +49,26 @@
     }
     header h1 { margin: 0; font-size: 22px; font-weight: 700; }
     .hdr-right { display: flex; align-items: center; gap: 10px; }
-    .pro-pill {
-      border: none; border-radius: 99px; padding: 6px 12px;
-      background: linear-gradient(90deg, #f59e0b, #d97706); color: #111; font-weight: 800; font-size: 11px; cursor: pointer;
-    }
     .icon-btn {
-      border: none; background: transparent; color: var(--text); font-size: 18px; cursor: pointer; padding: 4px;
+      border: none; background: transparent; color: var(--text); font-size: 19px; cursor: pointer; padding: 6px;
     }
 
     .container { padding: 0 14px; }
-    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 8px 0 14px; }
+    .search-box {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); margin-bottom: 10px; font-size: 14px;
+    }
+
+    /* Grids */
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 6px 0 14px; }
+    .grid-list { display: flex; flex-direction: column; gap: 8px; }
+    .grid-list .tile { flex-direction: row; text-align: left; padding: 8px; background: var(--card); border-radius: 12px; }
     .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; }
     .tile-ico {
-      width: 52px; height: 52px; border-radius: 14px; background: var(--card);
+      width: 52px; height: 52px; border-radius: 14px; background: var(--card); flex-shrink: 0;
       display: flex; align-items: center; justify-content: center; font-size: 22px; border: 1px solid var(--border);
     }
-    .tile span { font-size: 11px; color: #dbe4f0; line-height: 1.2; }
-
-    .ad-banner {
-      background: #fff; color: #0f172a; border-radius: 10px; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 12px;
-    }
-    .ad-banner button {
-      border: none; background: #2563eb; color: #fff; border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 12px;
-    }
+    .tile span { font-size: 11px; color: var(--text); line-height: 1.2; opacity: 0.92; }
 
     .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
     .empty {
@@ -103,25 +89,31 @@
     /* Filter chips */
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
     .chip {
-      border: 1px solid var(--border); background: var(--surface); color: #dbe4f0;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
       border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    /* Panel cards (Settings / Editor) */
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 12px;
-    }
+    /* Cards & Settings */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .setting-row {
-      display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
+      display: flex; justify-content: space-between; align-items: center; padding: 13px 0;
       border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer;
     }
     .setting-row:last-child { border-bottom: none; }
+    .toggle {
+      width: 44px; height: 24px; border-radius: 99px; background: #475569; position: relative; transition: background .2s;
+    }
+    .toggle::after {
+      content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+      top: 3px; left: 3px; transition: transform .2s;
+    }
+    .toggle.on { background: var(--accent); }
+    .toggle.on::after { transform: translateX(20px); }
 
     /* Bottom Nav */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #141c28;
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav);
       border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around;
       padding: 8px 10px 12px; z-index: 30;
     }
@@ -130,10 +122,113 @@
       display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; font-weight: 600;
     }
     .nav-btn.active { color: var(--accent); }
-    .nav-btn .ico { font-size: 18px; }
+    .nav-btn .ico { font-size: 19px; }
     .fab-cam {
-      width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--accent);
+      width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent);
       color: #fff; font-size: 22px; box-shadow: 0 6px 18px rgba(240,90,51,0.45); cursor: pointer;
+    }
+
+    /* Import Sheet */
+    #importSheet {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 60;
+      display: flex; align-items: flex-end;
+    }
+    .sheet-body {
+      width: 100%; background: var(--surface); border-radius: 18px 18px 0 0; padding: 18px; border-top: 1px solid var(--border);
+    }
+    .sheet-opt {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px;
+      border-radius: 12px; background: var(--card); margin-top: 10px; cursor: pointer;
+    }
+
+    /* Camera Screen (Matches video) */
+    #cameraScreen {
+      position: fixed; inset: 0; background: #000; color: #fff; z-index: 80;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cam-top {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(0,0,0,.7), transparent); z-index: 3;
+    }
+    .cam-top button {
+      border: none; background: rgba(0,0,0,.35); color: #fff; width: 38px; height: 38px;
+      border-radius: 50%; font-size: 18px; cursor: pointer;
+    }
+    .cam-stage {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #camVideo { width: 100%; height: 100%; object-fit: cover; }
+    .cam-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px;
+    }
+    .cam-hint {
+      position: absolute; top: 14px; background: rgba(245, 158, 11, 0.92); color: #111;
+      padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .cam-hint-soft {
+      position: absolute; top: 14px; background: rgba(0,0,0,0.55); color: #fff;
+      padding: 6px 12px; border-radius: 99px; font-size: 12px;
+    }
+    .frame-id {
+      width: 82%; max-width: 310px; aspect-ratio: 1.58/1; border: 2px solid #fff;
+      border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,0.35);
+    }
+    .frame-book {
+      width: 88%; height: 64%; border: 2px dashed #fff; border-radius: 10px; position: relative;
+    }
+    .frame-book::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px dashed #f05a33;
+    }
+    .frame-passport {
+      width: 68%; max-width: 240px; aspect-ratio: 3/4; border: 2px solid #fff; border-radius: 12px;
+    }
+    .frame-face {
+      width: 68%; max-width: 230px; height: 58%; border: 2px solid rgba(255,255,255,0.9);
+      border-radius: 50% 50% 42% 42% / 45% 45% 55% 55%;
+    }
+    .cam-subbar {
+      position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px;
+      z-index: 4;
+    }
+    .pill-toggle {
+      display: flex; background: rgba(15,23,42,0.85); border-radius: 99px; padding: 3px; border: 1px solid #334155;
+    }
+    .pill-toggle button {
+      border: none; background: transparent; color: #cbd5e1; padding: 6px 14px;
+      border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill-toggle button.active { background: var(--accent); color: #fff; }
+    .scan-cta {
+      border: none; background: var(--accent); color: #fff; padding: 10px 26px;
+      border-radius: 99px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+    .cam-bottom { background: #000; padding: 10px 10px 16px; }
+    .mode-scroll {
+      display: flex; gap: 16px; overflow-x: auto; padding: 6px 14px 12px; scrollbar-width: none;
+    }
+    .mode-scroll::-webkit-scrollbar { display: none; }
+    .mode-btn {
+      border: none; background: transparent; color: #94a3b8; font-size: 13px; font-weight: 600;
+      white-space: nowrap; cursor: pointer;
+    }
+    .mode-btn.active { color: var(--accent); font-weight: 800; }
+    .shutter-row {
+      display: flex; align-items: center; justify-content: space-around; padding-top: 4px;
+    }
+    .cam-side {
+      border: none; background: transparent; color: #fff; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; font-size: 11px; cursor: pointer; width: 72px;
+    }
+    .cam-side span.ico { font-size: 22px; }
+    .shutter {
+      width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 4px solid var(--accent);
+      cursor: pointer; position: relative;
+    }
+    .queue-badge {
+      position: absolute; top: -6px; right: -6px; background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 800; min-width: 22px; height: 22px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center;
     }
 
     /* Editor Modal */
@@ -143,6 +238,11 @@
     .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .thumb { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: 11px; }
     .thumb img { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; }
+    .thumb-acts { display: flex; justify-content: space-between; margin-top: 5px; gap: 3px; }
+    .thumb-acts button {
+      flex: 1; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 6px; padding: 3px; font-size: 11px; cursor: pointer;
+    }
     .btn-primary {
       width: 100%; border: none; border-radius: 12px; padding: 13px;
       background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
@@ -151,76 +251,41 @@
       width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); margin-top: 4px;
     }
-    .prem-banner {
-      background: linear-gradient(135deg, #065f46, #0f766e);
-      border-radius: 14px; padding: 16px; margin-bottom: 12px;
-    }
-    .prem-banner button {
-      border: none; background: #fff; color: #065f46; border-radius: 99px;
-      padding: 7px 14px; font-weight: 700; font-size: 12px; margin-top: 8px; cursor: pointer;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Splash -->
+  <!-- Splash (No Paywall) -->
   <div id="splash">
     <div class="app-logo">PDF</div>
     <div style="font-size:20px;font-weight:700;">Image to PDF Converter</div>
-    <div style="font-size:12px;color:var(--muted);">PDF converter &amp; form size fixer</div>
+    <div style="font-size:12px;color:#94a3b8;">Fast scanner &amp; form size fixer</div>
     <div class="bar"><div id="splashBar"></div></div>
-  </div>
-
-  <!-- Paywall (Same vibe as video) -->
-  <div id="paywall" class="hidden">
-    <div class="pw-top">
-      <button class="pw-close" onclick="closePaywall()">×</button>
-      <span style="font-size:12px;font-weight:700;color:#64748b;">Restore</span>
-    </div>
-    <div class="pw-hero">
-      <div style="font-size:48px;margin-bottom:8px;">📄</div>
-      <h2 style="margin:0 0 6px;">Image to PDF Pro</h2>
-      <p style="margin:0;color:#64748b;font-size:13px;">Unlock unlimited scans, HD PDF, no ads &amp; smart folders</p>
-      <div class="pw-card">
-        <b>3-Day Free Trial (Demo)</b>
-        After trial: ₹49/week or ₹199/month. Cancel anytime in Google Play Subscriptions.
-      </div>
-      <div style="font-size:12px;color:#475569;">
-        ✓ 100% Ad-Free Experience &nbsp; ✓ Exact KB Form Presets &nbsp; ✓ Batch PDF
-      </div>
-    </div>
-    <div>
-      <button class="pw-btn" onclick="activateProDemo()">Continue →</button>
-      <p style="text-align:center;font-size:11px;color:#64748b;margin:8px 0 0;">Demo mode: Real billing needs Google Play Billing SDK.</p>
-    </div>
   </div>
 
   <!-- Header -->
   <header>
     <h1 id="hdrTitle">Home</h1>
     <div class="hdr-right">
-      <button class="pro-pill" id="proPill" onclick="openPaywall()">👑 GO PRO</button>
-      <button class="icon-btn" onclick="switchTab('settings')">⚙️</button>
+      <button class="icon-btn" onclick="toggleSearch()" title="Search">🔍</button>
+      <button class="icon-btn" onclick="switchTab('settings')" title="Settings">⚙️</button>
     </div>
   </header>
 
   <main class="container">
+    <input id="globalSearch" class="search-box hidden" placeholder="Search saved PDFs..." oninput="renderFiles()" />
+
     <!-- HOME -->
     <section id="tab-home">
       <div class="grid4">
         <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">📄</div><span>Image to PDF</span></div>
-        <div class="tile" onclick="triggerCamera('doc')"><div class="tile-ico">🧾</div><span>Scan Doc</span></div>
-        <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">📁</div><span>Import Files</span></div>
+        <div class="tile" onclick="openCamera('Document')"><div class="tile-ico">🧾</div><span>Scan Doc</span></div>
+        <div class="tile" onclick="openImportSheet()"><div class="tile-ico">📁</div><span>Import Files</span></div>
         <div class="tile" onclick="openEditor('photo')"><div class="tile-ico">📉</div><span>Compress</span></div>
         <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">✂️</div><span>Split PDF</span></div>
         <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">🗂️</div><span>Merge PDF</span></div>
-        <div class="tile" onclick="triggerCamera('id')"><div class="tile-ico">🪪</div><span>ID Card</span></div>
+        <div class="tile" onclick="openCamera('ID Card')"><div class="tile-ico">🪪</div><span>ID Card</span></div>
         <div class="tile" onclick="switchTab('tools')"><div class="tile-ico">🧩</div><span>More</span></div>
-      </div>
-
-      <div class="ad-banner" id="homeAd">
-        <span><b>Ad</b> • Upgrade to remove ads</span>
-        <button onclick="openPaywall()">Open</button>
       </div>
 
       <div class="section-title">
@@ -241,52 +306,140 @@
 
     <!-- TOOLS -->
     <section id="tab-tools" class="hidden">
-      <div class="section-title">Scan</div>
+      <div class="section-title">
+        <span>Scan</span>
+        <button class="mini-btn" onclick="toggleToolLayout()" id="layoutToggle">List View</button>
+      </div>
       <div class="card">
-        <div class="grid4" style="padding:0;">
+        <div class="grid4" id="scanToolsGrid" style="padding:0;">
           <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">📄</div><span>Image to PDF</span></div>
-          <div class="tile" onclick="triggerCamera('doc')"><div class="tile-ico">🧾</div><span>Scan Doc</span></div>
-          <div class="tile" onclick="triggerCamera('id')"><div class="tile-ico">🪪</div><span>ID Photo</span></div>
-          <div class="tile" onclick="openEditor('photo')"><div class="tile-ico">🛂</div><span>Passport</span></div>
+          <div class="tile" onclick="openCamera('Document')"><div class="tile-ico">🧾</div><span>Scan Doc</span></div>
+          <div class="tile" onclick="openCamera('Book')"><div class="tile-ico">📖</div><span>Book</span></div>
+          <div class="tile" onclick="openCamera('Passport')"><div class="tile-ico">🛂</div><span>Passport</span></div>
+          <div class="tile" onclick="openCamera('ID Card')"><div class="tile-ico">🪪</div><span>ID Card</span></div>
+          <div class="tile" onclick="openCamera('ID Photo')"><div class="tile-ico">🤳</div><span>ID Photo</span></div>
+          <div class="tile" onclick="openImportSheet()"><div class="tile-ico">📁</div><span>Import Files</span></div>
         </div>
       </div>
+
       <div class="section-title">PDF Tools</div>
       <div class="card">
-        <div class="grid4" style="padding:0;">
+        <div class="grid4" id="pdfToolsGrid" style="padding:0;">
           <div class="tile" onclick="openEditor('photo')"><div class="tile-ico">📉</div><span>Compress</span></div>
           <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">🗂️</div><span>Merge PDF</span></div>
+          <div class="tile" onclick="openEditor('pdf')"><div class="tile-ico">✂️</div><span>Split PDF</span></div>
           <div class="tile" onclick="openEditor('sig')"><div class="tile-ico">✍️</div><span>Signature</span></div>
-          <div class="tile" onclick="openPaywall()"><div class="tile-ico">🔒</div><span>Lock PDF</span></div>
+          <div class="tile" onclick="openCamera('Extract Text')"><div class="tile-ico">🔤</div><span>OCR Text</span></div>
+          <div class="tile" onclick="alert('Watermark option editor ke andar add hoga!')"><div class="tile-ico">💧</div><span>Watermark</span></div>
         </div>
       </div>
     </section>
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="hidden">
-      <div class="prem-banner">
-        <div style="font-size:16px;font-weight:700;">PDFs, perfected.</div>
-        <div style="font-size:12px;color:#d1fae5;">Remove ads &amp; unlock pro presets</div>
-        <button onclick="openPaywall()">Get Premium →</button>
-      </div>
+      <div class="section-title">Scanning</div>
       <div class="card">
-        <div class="setting-row" onclick="toggleProTest()">
-          <span>Pro Status (Test Toggle)</span>
-          <b id="proStatusTxt" style="color:var(--gold);">Free</b>
+        <div class="setting-row" onclick="toggleSetting('autoEnhance')">
+          <span>Auto-enhance scans</span>
+          <div class="toggle on" id="tgl-autoEnhance"></div>
         </div>
-        <div class="setting-row">
-          <span>Privacy Policy</span>
-          <span style="color:var(--muted);">100% Offline</span>
+        <div class="setting-row" onclick="toggleSetting('autoCapture')">
+          <span>Auto-capture</span>
+          <div class="toggle" id="tgl-autoCapture"></div>
+        </div>
+      </div>
+
+      <div class="section-title">General</div>
+      <div class="card">
+        <div class="setting-row" onclick="toggleLang()">
+          <span>Language</span>
+          <span id="langVal" style="color:var(--muted);">English &gt;</span>
+        </div>
+        <div class="setting-row" onclick="toggleTheme()">
+          <span>Theme</span>
+          <span id="themeVal" style="color:var(--muted);">Dark &gt;</span>
+        </div>
+      </div>
+
+      <div class="section-title">Support</div>
+      <div class="card">
+        <div class="setting-row" onclick="alert('Thanks for testing! Play Store link launch ke baad add hoga.')">
+          <span>Rate us</span><span>&gt;</span>
+        </div>
+        <div class="setting-row" onclick="shareApp()">
+          <span>Share App</span><span>&gt;</span>
+        </div>
+        <div class="setting-row" onclick="alert('100% Offline: Aapki koi bhi photo server par upload nahi hoti.')">
+          <span>Privacy Policy</span><span>&gt;</span>
         </div>
         <div class="setting-row" onclick="wipeAll()">
-          <span style="color:#f87171;">Clear Saved History</span>
-          <span>🗑️</span>
+          <span style="color:#f87171;">Clear Saved History</span><span>🗑️</span>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Hidden file/camera inputs -->
-  <input id="camInput" type="file" accept="image/*" capture="environment" class="hidden" />
+  <!-- Import Bottom Sheet -->
+  <div id="importSheet" class="hidden" onclick="if(event.target===this) closeImportSheet()">
+    <div class="sheet-body">
+      <strong style="font-size:16px;">Import Files</strong>
+      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();">
+        <div><b>Device files</b><div style="font-size:12px;color:var(--muted);">Select one or more images</div></div>
+        <span>&gt;</span>
+      </div>
+      <div class="sheet-opt" onclick="closeImportSheet(); pickInput.click();">
+        <div><b>Gallery</b><div style="font-size:12px;color:var(--muted);">Image to PDF</div></div>
+        <span>&gt;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Screen (Same options as video) -->
+  <div id="cameraScreen" class="hidden">
+    <div class="cam-top">
+      <button onclick="closeCamera()">✕</button>
+      <div style="display:flex;gap:8px;">
+        <button id="flashBtn" onclick="toggleFlash()">⚡</button>
+        <button onclick="alert('Camera Resolution: Auto HD • Offline Mode')">⋮</button>
+      </div>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="camCanvas" class="hidden"></canvas>
+
+      <div class="cam-overlay" id="camOverlay"></div>
+
+      <div class="cam-subbar" id="camSubbar"></div>
+    </div>
+
+    <div class="cam-bottom">
+      <div class="mode-scroll" id="modeScroll">
+        <button class="mode-btn" data-m="Book" onclick="setCamMode('Book')">Book</button>
+        <button class="mode-btn" data-m="Extract Text" onclick="setCamMode('Extract Text')">Extract Text</button>
+        <button class="mode-btn active" data-m="Document" onclick="setCamMode('Document')">Document</button>
+        <button class="mode-btn" data-m="ID Card" onclick="setCamMode('ID Card')">ID Card</button>
+        <button class="mode-btn" data-m="ID Photo" onclick="setCamMode('ID Photo')">ID Photo</button>
+        <button class="mode-btn" data-m="Passport" onclick="setCamMode('Passport')">Passport</button>
+      </div>
+
+      <div class="shutter-row">
+        <button class="cam-side" onclick="pickInput.click()">
+          <span class="ico">🖼️</span><span>Gallery</span>
+        </button>
+
+        <button class="shutter" onclick="capturePhoto()">
+          <span id="queueBadge" class="queue-badge hidden">0</span>
+        </button>
+
+        <button class="cam-side" id="rightCamBtn" onclick="rightCamAction()">
+          <span class="ico" id="rightCamIco">🔄</span><span id="rightCamLbl">Switch</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file picker -->
   <input id="pickInput" type="file" accept="image/*" multiple class="hidden" />
 
   <!-- Editor Modal -->
@@ -301,9 +454,17 @@
         <button class="chip active" data-p="pdf" onclick="setPreset('pdf', this)">Normal PDF</button>
         <button class="chip" data-p="photo" onclick="setPreset('photo', this)">Photo 20–50KB</button>
         <button class="chip" data-p="sig" onclick="setPreset('sig', this)">Sign 10–20KB</button>
+        <button class="chip" data-p="doc" onclick="setPreset('doc', this)">Doc &lt;200KB</button>
       </div>
       <label style="font-size:12px;color:var(--muted);">Target Max KB: <b id="kbLabel">350 KB</b></label>
       <input id="kbRange" type="range" min="10" max="800" step="5" value="350" oninput="kbLabel.textContent=this.value+' KB'" />
+
+      <label style="font-size:12px;color:var(--muted);display:block;margin-top:8px;">Scan Filter</label>
+      <select id="filterMode" onchange="renderPreview()">
+        <option value="none">Original</option>
+        <option value="doc">Document Scan (Enhanced)</option>
+        <option value="bw">Black &amp; White</option>
+      </select>
 
       <label style="font-size:12px;color:var(--muted);display:block;margin-top:8px;">File Name</label>
       <input id="outName" type="text" value="scan-doc" />
@@ -321,12 +482,15 @@
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
     <button class="nav-btn" id="nav-files" onclick="switchTab('files')"><span class="ico">📁</span>All Files</button>
     <button class="nav-btn" id="nav-tools" onclick="switchTab('tools')"><span class="ico">🧩</span>Tools</button>
-    <button class="fab-cam" onclick="triggerCamera('doc')">📷</button>
+    <button class="fab-cam" onclick="openCamera('Document')">📷</button>
   </nav>
 
   <script>
-    const DB_NAME = "pdf_suite_db_v1", STORE = "files";
-    let db, workFiles = [], isPro = false, activeFilter = "all";
+    const DB_NAME = "pdf_suite_db_v2", STORE = "files";
+    let db, workFiles = [], activeFilter = "all", toolList = false;
+    let camStream = null, facingMode = "environment", flashOn = false;
+    let camMode = "Document", docMulti = false, lang = "en";
+    const settings = { autoEnhance: true, autoCapture: false };
 
     function openDb() {
       return new Promise((res, rej) => {
@@ -381,74 +545,224 @@
       if (name === "home" || name === "files") renderFiles();
     }
 
-    function openPaywall() { document.getElementById("paywall").classList.remove("hidden"); }
-    function closePaywall() { document.getElementById("paywall").classList.add("hidden"); }
-    function activateProDemo() {
-      isPro = true; applyProUI(); closePaywall();
+    function toggleSearch() {
+      const s = document.getElementById("globalSearch");
+      s.classList.toggle("hidden");
+      if (!s.classList.contains("hidden")) s.focus();
     }
-    function toggleProTest() {
-      isPro = !isPro; applyProUI();
-    }
-    function applyProUI() {
-      document.getElementById("homeAd").classList.toggle("hidden", isPro);
-      document.getElementById("proPill").textContent = isPro ? "👑 PRO" : "👑 GO PRO";
-      document.getElementById("proStatusTxt").textContent = isPro ? "Active (Demo)" : "Free";
+    function openImportSheet() { document.getElementById("importSheet").classList.remove("hidden"); }
+    function closeImportSheet() { document.getElementById("importSheet").classList.add("hidden"); }
+
+    function toggleToolLayout() {
+      toolList = !toolList;
+      document.getElementById("scanToolsGrid").className = toolList ? "grid-list" : "grid4";
+      document.getElementById("pdfToolsGrid").className = toolList ? "grid-list" : "grid4";
+      document.getElementById("layoutToggle").textContent = toolList ? "Grid View" : "List View";
     }
 
+    function toggleSetting(key) {
+      settings[key] = !settings[key];
+      document.getElementById("tgl-" + key).classList.toggle("on", settings[key]);
+      if (key === "autoEnhance") {
+        document.getElementById("filterMode").value = settings[key] ? "doc" : "none";
+      }
+    }
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      document.getElementById("themeVal").textContent = document.body.classList.contains("light") ? "Light >" : "Dark >";
+    }
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      document.getElementById("langVal").textContent = lang === "en" ? "English >" : "Hindi >";
+    }
+    function shareApp() {
+      if (navigator.share) navigator.share({ title: "Image to PDF Converter", url: location.href });
+      else alert("Link copied: " + location.href);
+    }
+
+    /* Camera logic */
+    async function startCameraStream() {
+      stopCameraStream();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        document.getElementById("camVideo").srcObject = camStream;
+      } catch (e) {
+        alert("Camera permission nahi mili — Gallery se photo select kar sakte hain.");
+      }
+    }
+    function stopCameraStream() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    }
+    async function openCamera(mode) {
+      facingMode = mode === "ID Photo" ? "user" : "environment";
+      document.getElementById("cameraScreen").classList.remove("hidden");
+      setCamMode(mode || "Document");
+      await startCameraStream();
+    }
+    function closeCamera() {
+      stopCameraStream();
+      document.getElementById("cameraScreen").classList.add("hidden");
+      if (workFiles.length) openEditor("pdf");
+    }
+    function toggleFlash() {
+      flashOn = !flashOn;
+      document.getElementById("flashBtn").style.background = flashOn ? "#f59e0b" : "rgba(0,0,0,.35)";
+      if (camStream) {
+        const track = camStream.getVideoTracks()[0];
+        if (track && track.getCapabilities && track.getCapabilities().torch) {
+          track.applyConstraints({ advanced: [{ torch: flashOn }] }).catch(() => {});
+        }
+      }
+    }
+    function rightCamAction() {
+      if (camMode === "ID Photo" || camMode === "Passport") {
+        facingMode = facingMode === "user" ? "environment" : "user";
+        startCameraStream();
+      } else {
+        pickInput.click();
+      }
+    }
+    function setCamMode(mode) {
+      camMode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.m === mode));
+      const ov = document.getElementById("camOverlay");
+      const sb = document.getElementById("camSubbar");
+      const rIco = document.getElementById("rightCamIco");
+      const rLbl = document.getElementById("rightCamLbl");
+
+      if (mode === "ID Photo" || mode === "Passport") {
+        rIco.textContent = "🔄"; rLbl.textContent = "Switch";
+      } else {
+        rIco.textContent = "📁"; rLbl.textContent = "Import";
+      }
+
+      ov.innerHTML = ""; sb.innerHTML = "";
+      if (mode === "Document") {
+        sb.innerHTML = `<div class="pill-toggle">
+          <button class="${!docMulti ? "active" : ""}" onclick="docMulti=false;setCamMode('Document')">Single</button>
+          <button class="${docMulti ? "active" : ""}" onclick="docMulti=true;setCamMode('Document')">Multiple</button>
+        </div>`;
+      } else if (mode === "Extract Text") {
+        ov.innerHTML = `<div class="cam-hint-soft">Point the camera at the text you want to extract</div>`;
+      } else if (mode === "ID Card") {
+        ov.innerHTML = `<div class="frame-id"></div>`;
+        sb.innerHTML = `<button class="scan-cta" onclick="capturePhoto()">Scan ID</button>`;
+      } else if (mode === "ID Photo") {
+        ov.innerHTML = `<div class="cam-hint">Move back a little</div><div class="frame-face"></div>`;
+        sb.innerHTML = `<div class="pill-toggle">
+          <button class="active">Passport</button>
+          <button onclick="alert('Sizes: Passport (35×45mm), SSC (20–50KB), Visa (2×2in)')">All sizes &gt;</button>
+        </div>`;
+      } else if (mode === "Book") {
+        ov.innerHTML = `<div class="frame-book"></div>`;
+      } else if (mode === "Passport") {
+        ov.innerHTML = `<div class="frame-passport"></div>`;
+      }
+      updateQueueBadge();
+    }
+    function updateQueueBadge() {
+      const b = document.getElementById("queueBadge");
+      b.textContent = workFiles.length;
+      b.classList.toggle("hidden", workFiles.length === 0);
+    }
+    async function capturePhoto() {
+      const v = document.getElementById("camVideo");
+      const c = document.getElementById("camCanvas");
+      if (!v.videoWidth) { pickInput.click(); return; }
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+      const f = new File([blob], `${camMode.replace(/\s+/g,"-").toLowerCase()}-${Date.now()}.jpg`, { type: "image/jpeg" });
+      workFiles.push({ file: f, rot: 0, url: URL.createObjectURL(f) });
+      updateQueueBadge();
+
+      if (camMode !== "Document" || !docMulti) {
+        stopCameraStream();
+        document.getElementById("cameraScreen").classList.add("hidden");
+        renderPreview();
+        openEditor(camMode === "ID Photo" ? "photo" : "pdf");
+      }
+    }
+
+    /* Editor & PDF */
     function openEditor(preset) {
       document.getElementById("editorModal").classList.remove("hidden");
       const btn = document.querySelector(`[data-p="${preset}"]`);
       if (btn) setPreset(preset, btn);
+      if (settings.autoEnhance && preset === "pdf") document.getElementById("filterMode").value = "doc";
+      renderPreview();
     }
     function closeEditor() { document.getElementById("editorModal").classList.add("hidden"); }
-
     function setPreset(p, el) {
       document.querySelectorAll("[data-p]").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
-      const val = p === "sig" ? 18 : p === "photo" ? 45 : 350;
+      const val = p === "sig" ? 18 : p === "photo" ? 45 : p === "doc" ? 180 : 350;
       document.getElementById("kbRange").value = val;
       document.getElementById("kbLabel").textContent = val + " KB";
     }
-
-    function triggerCamera(mode) {
-      document.getElementById("camInput").click();
-      document.getElementById("edStatus").textContent = "Camera mode: " + mode;
-    }
-
-    function addSelectedFiles(fileList) {
-      Array.from(fileList || []).forEach(f => {
-        if (f.type.startsWith("image/")) workFiles.push(f);
+    document.getElementById("pickInput").addEventListener("change", e => {
+      Array.from(e.target.files || []).forEach(f => {
+        if (f.type.startsWith("image/")) workFiles.push({ file: f, rot: 0, url: URL.createObjectURL(f) });
       });
+      e.target.value = "";
+      stopCameraStream();
+      document.getElementById("cameraScreen").classList.add("hidden");
       renderPreview();
       openEditor("pdf");
-    }
-
-    document.getElementById("camInput").addEventListener("change", e => { addSelectedFiles(e.target.files); e.target.value = ""; });
-    document.getElementById("pickInput").addEventListener("change", e => { addSelectedFiles(e.target.files); e.target.value = ""; });
-
+    });
     function renderPreview() {
       const grid = document.getElementById("previewGrid");
+      const fm = document.getElementById("filterMode").value;
+      const cssF = fm === "doc" ? "contrast(1.25) saturate(0.3)" : fm === "bw" ? "grayscale(1) contrast(1.4)" : "none";
       grid.innerHTML = "";
-      workFiles.forEach((f, idx) => {
-        const url = URL.createObjectURL(f);
+      workFiles.forEach((it, idx) => {
         const div = document.createElement("div");
         div.className = "thumb";
-        div.innerHTML = `<img src="${url}" /><div style="display:flex;justify-content:space-between;margin-top:4px;"><span>#${idx+1} ${(f.size/1024).toFixed(0)}KB</span><span style="color:#f87171;cursor:pointer;" onclick="workFiles.splice(${idx},1);renderPreview()">✕</span></div>`;
+        div.innerHTML = `
+          <img src="${it.url}" style="transform:rotate(${it.rot}deg);filter:${cssF};" />
+          <div style="margin-top:4px;color:var(--muted);">#${idx+1} • ${(it.file.size/1024).toFixed(0)}KB</div>
+          <div class="thumb-acts">
+            <button onclick="moveItem(${idx},-1)">↑</button>
+            <button onclick="itRot(${idx})">↻</button>
+            <button onclick="rmItem(${idx})" style="color:#f87171;">✕</button>
+          </div>`;
         grid.appendChild(div);
       });
+      updateQueueBadge();
     }
+    function moveItem(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= workFiles.length) return;
+      [workFiles[i], workFiles[j]] = [workFiles[j], workFiles[i]];
+      renderPreview();
+    }
+    function itRot(i) { workFiles[i].rot = (workFiles[i].rot + 90) % 360; renderPreview(); }
+    function rmItem(i) { URL.revokeObjectURL(workFiles[i].url); workFiles.splice(i, 1); renderPreview(); }
 
-    async function compressToKB(file, targetKB) {
-      const bmp = await createImageBitmap(file);
+    async function compressToKB(item, targetKB) {
+      const bmp = await createImageBitmap(item.file);
+      const swap = item.rot === 90 || item.rot === 270;
+      const srcW = swap ? bmp.height : bmp.width;
+      const srcH = swap ? bmp.width : bmp.height;
       const maxS = targetKB <= 25 ? 550 : targetKB <= 60 ? 900 : 1400;
-      const sc = Math.min(1, maxS / Math.max(bmp.width, bmp.height));
+      const sc = Math.min(1, maxS / Math.max(srcW, srcH));
       const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.round(bmp.width * sc));
-      c.height = Math.max(1, Math.round(bmp.height * sc));
-      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      c.width = Math.max(1, Math.round(srcW * sc));
+      c.height = Math.max(1, Math.round(srcH * sc));
+      const ctx = c.getContext("2d");
+      const fm = document.getElementById("filterMode").value;
+      if (fm === "doc") ctx.filter = "contrast(1.25) saturate(0.3)";
+      if (fm === "bw") ctx.filter = "grayscale(1) contrast(1.4)";
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((item.rot * Math.PI) / 180);
+      ctx.drawImage(bmp, -bmp.width * sc / 2, -bmp.height * sc / 2, bmp.width * sc, bmp.height * sc);
+
       let q = 0.85, blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
-      while (blob.size / 1024 > targetKB && q > 0.15) {
-        q -= 0.08;
+      while (blob.size / 1024 > targetKB && q > 0.14) {
+        q -= 0.07;
         blob = await new Promise(r => c.toBlob(r, "image/jpeg", q));
       }
       return { blob, w: c.width, h: c.height };
@@ -456,7 +770,7 @@
 
     async function exportPdf() {
       if (!workFiles.length) {
-        document.getElementById("edStatus").textContent = "Pehle photo select karein.";
+        document.getElementById("edStatus").textContent = "Pehle photo select ya capture karein.";
         return;
       }
       const { jsPDF } = window.jspdf;
@@ -474,6 +788,7 @@
       const dl = URL.createObjectURL(blob);
       const a = document.createElement("a"); a.href = dl; a.download = name; a.click();
       await saveFile({ name, type: "pdf", size: blob.size, at: Date.now(), blob });
+      workFiles.forEach(x => URL.revokeObjectURL(x.url));
       workFiles = []; renderPreview(); closeEditor(); switchTab("home");
     }
 
@@ -485,12 +800,14 @@
     }
 
     async function renderFiles() {
-      const all = await listFiles();
+      const q = (document.getElementById("globalSearch").value || "").toLowerCase();
+      let all = await listFiles();
+      if (q) all = all.filter(x => x.name.toLowerCase().includes(q));
       document.getElementById("recentCount").textContent = all.length;
-      const rHtml = all.length
+
+      document.getElementById("recentList").innerHTML = all.length
         ? all.slice(0, 6).map(x => `<div class="file-row"><div><b>${x.name}</b><small>${(x.size/1024).toFixed(1)} KB</small></div><div style="display:flex;gap:6px;"><button class="mini-btn" onclick="dlSaved(${x.id})">Save</button><button class="mini-btn" onclick="rmSaved(${x.id})">✕</button></div></div>`).join("")
         : `<div class="empty">No documents yet.<br>Tap camera or Image to PDF to start.</div>`;
-      document.getElementById("recentList").innerHTML = rHtml;
 
       const filtered = activeFilter === "all" ? all : all.filter(x => x.type === activeFilter);
       document.getElementById("allFilesList").innerHTML = filtered.length
@@ -510,10 +827,7 @@
       await openDb();
       renderFiles();
       setTimeout(() => { document.getElementById("splashBar").style.width = "100%"; }, 100);
-      setTimeout(() => {
-        document.getElementById("splash").classList.add("hidden");
-        document.getElementById("paywall").classList.remove("hidden");
-      }, 1300);
+      setTimeout(() => { document.getElementById("splash").classList.add("hidden"); }, 1200);
     });
   </script>
 </body>

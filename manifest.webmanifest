@@ -1,0 +1,24 @@
+{
+  "name": "SnapForm Studio",
+  "short_name": "SnapForm",
+  "description": "Independent client-side document scanner, exam form KB fixer, and AI Photo Lab.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d131d",
+  "theme_color": "#0d131d",
+  "icons": [
+    {
+      "src": "./icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
